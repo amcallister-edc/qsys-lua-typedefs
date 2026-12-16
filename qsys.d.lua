@@ -1,14 +1,5 @@
 ---@meta
 
--- Work in progress type definitions. This will keep our data types consistent, and catch errors
--- in the editor if properly used.
-
--- To use:
--- 1. Download the LuaLS VSCode plugin (or otherwise install the Lua language server)
--- 2. Create a `.luarc.json` file in your project root
--- 3. In your `.luarc.json` file, add the path to this file to the array in `workspace.library`
--- The Lua language server will automatically include these type definitions.
-
 -- todo:
 -- UdpSocket (https://help.qsys.com/q-sys_7.0/content/Control_Scripting/Using_Lua_in_Q-Sys/05_UDP_Socket.htm)
 

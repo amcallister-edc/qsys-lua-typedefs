@@ -1144,7 +1144,414 @@ UsbMonitor = {}
 ---This is a json payload that needs to be encoded into a Lua object, using a module such as [rapidjson](https://github.com/xpol/lua-rapidjson).
 ---@alias DeviceJsonPayload string
 
+--------------------------------------------------
+--- ## LuaXML (Soft Deprecated)
+--- > **Warning**: This is a deprecated external module. It hasn't received updates since 2013, and the public repository was archived in 2020.
+--- > -Editor
+--- 
+--- Using the LuaXML module provides a very simple and natural mapping between the XML data format and Lua tables. 
+--- Allowing you to parse XML data just using Lua's normal table access and iteration methods.
+--- This may be useful in cases when talking to 3rd party devices or services that use XML formatting for their data.
+--- 
+--- ### Usage
+--- To use LuaXML, add the following line to your script:
+--- ```lua
+--- ---@type LuaXML <-- include for type definitions
+--- LuaXML = require "LuaXML"
+--- ```
+--- 
+---@class LuaXML
+--- Creates a new LuaXML object.
+--- 
+--- `arg`: (Optional) A table to be converted to a LuaXML object, or the tag of the new LuaXML object.
+---@field new fun(arg?: string | table): LuaXMLObject
+--- Appends a new subordinate LuaXML object to an existing one, optionally sets tag.
+---
+--- ### Arguments
+--- - `var`: The parent LuaXML object.
+--- - `tag`: (Optional) The tag of the appended LuaXML object.
+--- 
+--- Returns appended LuaXML object. Returns `nil` in case of error.
+---@field append fun(var: LuaXMLObject, tag?: string): LuaXMLObject?
+--- Iterate subelements (“XML children”) as key – value pairs.
+---
+--- Errors if passed value is not convertable to a string.
+---@field children fun(var: LuaXMLObject, tag?: string, key?: string, value?: string, maxdepth?: integer | true): LuaXMLIterator?
+--- Converts a string from XML encoding.
+---
+--- Errors if passed value is not convertable to a string.
+---@field decode fun(str): string?
+--- Converts a string to XML encoding.
+---
+--- Errors if passed value is not convertable to a string.
+---@field encode fun(str): string?
+--- Iterates a LuaXML object, invoking a callback function for all matching (sub)elements.
+--- ### Arguments
+--- - `var`: The table (LuaXML object) to iterate
+--- - `cb`: Callback function. callback(var, depth) will be called for each matching element. The function may return false to request a stop; if its result is any other value (including nil), the iteration will continue.
+--- - `tag`: (Optional) XML tag to be matched.
+--- - `key`: (Optional) Attribute key to be matched.
+--- - `value`: (Optional) Attribute value to be matched.
+--- - `r`: (Optional boolean) Recursive operation. If true, also iterate over the subelements of var.
+--- - `max`: (Optional number) Maximum depth allowed.
+--- - `d`: (Optional number) Initial depth value, defaults to 0.
+---@field iterate fun(var: LuaXMLObject, cb: LuaXMLIterateCallback, tag?: string, key?: string, value?: string, r?: boolean, max?: integer, d?: integer): integer, boolean
+---Match XML entity against given (optional) criteria.
+--- ### Arguments
+--- - `var`: The variable to test, normally a Lua table or LuaXML object. (If var is not a table type, the test always fails).
+--- - `tag`: (Optional) If set, has to match the XML tag (i.e. must be equal to the tag(var, nil) result).
+--- - `key`: (Optional) If set, a corresponding attribute key needs to be present (exact name match).
+--- - `value`: (Optional) Arbitrary Lua value. If set, the attribute value for key has to match it.
+--- 
+--- Returns the `var` argument converted to a LuaXML object, equivalent to `xml.new(var)` if successful. Returns `nil` in case of error.
+--- 
+--- Errors if passed value is not convertable to a string.
+---@field match fun(var: LuaXMLObject, tag?: string, key?: string, value?: any): LuaXMLObject?
+---Loads XML data from a file and returns it as table.
+---@field load fun(filename: string): unknown
+---Saves a Lua var as XML file. Returns `nil` in case of error.
+---@field save fun(var: LuaXMLObject, filename: string): table?
+---Converts an XML string to a Lua table.
+---@field eval fun(xmlstring: string): table?
+---Sets or returns tag of a LuaXML object.
+---
+---Returns a LuaXML object and the current tag as a string.
+---@field tag fun(var: LuaXMLObject, tag?: string): LuaXMLObject, string
+---Converts any Lua var to an xml string.
+---
+---Returns an XML string if successful. Returns `nil` in case of error.
+---@field str fun(var: any, indent?: integer, tag?: string): string?
+---Recursively parses a Lua table for a substatement fitting to the provided tag and attribute.
+---
+---Returns the first (sub-)table that matches the search condition. Returns `nil` in case of errors.
+---@field find fun(var: table, tag?: string, attributeKey?: string, attributeValue?: string): table
+--- Registers a custom code for the conversion between non-standard characters and XML character entities.
+---
+--- ### Arguments
+--- - `decoded`: The character (sequence) to be used within Lua.
+--- - `encoded`: The character entity to be used in XML.
+--- > **Note**: By default, only the most basic entities are known to LuaXML (" & < > ')
+---@field registerCode fun(decoded: string, encoded: string)
 
+---@alias LuaXMLIterator fun(): string, string
+---Will be called for each matching element. The function may return `false` to request a stop;
+---if its result is any other value (inlcuding `nil`), the iteration will continue.
+---@alias LuaXMLIterateCallback fun(var: LuaXMLObject, depth: integer): any
+
+---@alias LuaXMLObject table
+
+--------------------------------------------------
+--- ## Mixer
+--- Mixer objects allow access to Mixer components that have been named in the design.
+--- To create a mixer object, call `Mixer.New( mixerName )`.
+--- 
+--- The mixer object uses a string specification to determine which inputs and outputs to apply changes to.
+--- The syntax supports either space or comma separated numbers, ranges of numbers or all (*). It supports negation of selection with the '!' operator.
+--- 
+--- | Name        | Description                           |
+--- |-------------|---------------------------------------|
+--- | `*`         | Everything                            |
+--- | `1 2 3`     | channels 1, 2, 3                      |
+--- | `1-6`       | channels 1 through 6                  |
+--- | `1-6 9`     | channels 1 through 6 and 9            |
+--- | `1-3 5-9`   | channels 1 through 3 and 5 through 9  |
+--- | `1-8 !3`    | channels 1 through 8 except 3         |
+--- | `* !3-5`    | everything but channels 3 through 5   |
+--- 
+---@class Mixer
+---@field New fun(name: string): MixerInstance
+Mixer = {}
+
+---@class MixerInstance
+---Gets specified cross point values
+---@field GetMixerCrossPoints fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec): MixerCrossPoints
+---Sets specified cross point gains with optional ramp time.
+---@field SetCrossPointGain fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec, gain: number, ramp?: number)
+---Sets specified cross point mutes with boolean
+---@field SetCrossPointMute fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec, mute: boolean)
+---Sets specified cross point solos with boolean
+---@field SetCrossPointSolo fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec, solo: boolean)
+---Sets specified cross point delay with optional ramp time
+---@field SetCrossPointDelay fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec, delay: number, ramp?: number)
+---Sets specified input gain with optional ramp time
+---@field SetInputGain fun(self: MixerInstance, ins: MixerStringSpec, gain: number, ramp?: number)
+---Sets specified input mutes
+---@field SetInputMute fun(self: MixerInstance, ins: MixerStringSpec, mute: boolean)
+---Sets specified input solos
+---@field SetInputSolo fun(self: MixerInstance, ins: MixerStringSpec, solo: boolean)
+---Sets specified output gain with optional ramp time
+---@field SetOutputGain fun(self: MixerInstance, outs: MixerStringSpec, gain: number, ramp?: number)
+---Sets specified output mutes
+---@field SetOutputMute fun(self: MixerInstance, outs: MixerStringSpec, mute: boolean)
+---Sets specified input cues enables
+---@field SetInputCueEnable fun(self: MixerInstance, ins: MixerStringSpec, cues: unknown, enable: boolean)
+---Sets specified input AFL enables
+---@field SetInputCueAfl fun(self: MixerInstance, ins: MixerStringSpec, afls: unknown, enable: boolean)
+---Sets specified cue gains with optional ramp time
+---@field SetCueGain fun(self: MixerInstance, cues: unknown, gain: number, ramp?: number)
+---Sets specified cue mutes
+---@field SetCueMute fun(self: MixerInstance, cues: unknown, mute: boolean)
+
+---@alias MixerStringSpec string
+
+---@class MixerCrossPoints
+---@field Input unknown
+---@field Output unknown
+---@field Gain unknown
+---@field Mute unknown
+---@field Delay unknown
+---@field Solo unknown
+
+--------------------------------------------------
+--- ## NamedControl
+--- The methods in NamedControl are used to read or set the values of Named Controls.
+---@class NamedControl
+---Sets control with specified Control name to specified string value. If Control name does not exist an error is raised.
+---@field SetString fun(ctl_name: string)
+---Returns string of control with specified Control name. If Control name does not exist an error is raised.
+---@field GetString fun(ctl_name: string): string
+---Sets control with specified Control name to specified position. The ramp time is optional, and is in seconds. If Control name does not exist an error is raised.
+---@field SetPosition fun(ctl_name: string, position: unknown, ramp?: number)
+---Returns position of control with specified Control name. If Control name does not exist an error is raised.
+---@field GetPosition fun(ctl_name: string): unknown
+---Sets control with specified Control name to specified value. The ramp time is optional, and is in seconds. If Control name does not exist an error is raised.
+---@field SetValue fun(ctl_name: string, value: number)
+---Returns value of control with specified Control name. If Control name does not exist an error is raised.
+---@field GetValue fun(ctl_name: string): number
+---Triggers control with specified Control name. If Control name does not exist an error is raised.
+---@field Trigger fun(ctl_name: string)
+NamedControl = {}
+
+--------------------------------------------------
+--- ## Network
+--- 
+--- Use the Network commands to return the full host name and IP address of a specified host, or obtain a table of network interface names and their IP addresses.
+---
+---@class Network
+---Return an object with the name (.name) and addresses (.addresses) of a specified host, where .addresses is a table of strings.
+---@field GetHostByName fun(host: string): string[]
+---Return a table of network interface names (.Interface) and the IP address (.Address), MAC address (.MACAddress), broadcast address (.BroadcastAddress), gateway (.Gateway), and netmask (.Netmask) for each.
+---@field Interfaces fun(): NetworkInterface[]
+Network = {}
+
+---@class NetworkInterface
+---@field Interface string
+---@field Address string
+---@field MAC string
+---@field Broadcast string
+---@field Gateway string
+---@field Netmask string
+
+--------------------------------------------------
+--- ## Notifications
+--- Use the following methods to subscribe to a notification, publish a notification with specified data, and unsubscribe from a notification. This allows scripts running within the same Core to communicate with each other using control wiring or Component.
+---@class Notifications
+---@field Subscribe fun(name: string, cb: fun(name: string, data: table | string)): NoteID
+---Publish a named notification with given data. The data can be either a Lua table or a string.
+--- > Note: You cannot call the Notifications.Publish() method inside a Notifications.Subscribe() callback. This will raise a Lua error.
+---@field Publish fun(name: string, data: table | string)
+---Unsubscribe from a notification with the specified noteid.
+---@field Unsubscribe fun(noteid: NoteID)
+Notifications = {}
+
+---@class NoteID
+---@field private __noteIdBrand true
+
+--------------------------------------------------
+--- ## Ping
+--- Use the Ping library in Lua to check whether a device is reachable on the network.
+--- > Note: The Lua Ping library requires that you run Q-SYS Designer as administrator ("Run as administrator" option in Windows) when emulating your design.
+--- > If you see a non-terminating "Socket failed to open" error message in the debug window, re-launch Designer as administrator.
+---@class Ping 
+---@field New fun(target_host: string): PingInstance
+Ping = {}
+
+---@class PingInstance
+---Begin the ping session.
+---@field start fun(self: PingInstance, single_shot: boolean)
+---Stop the ping session.
+---@field stop fun(self: PingInstance)
+---Set the timeout for waiting for a ping response.
+---@field setTimeoutInterval fun(self: PingInstance, interval: number)
+---Set the interval for retrying after a ping request.
+---@field setPingInterval fun(self: PingInstance, interval: number)
+---Assign a Lua callback for successful ping events.
+---@field EventHandler fun(response: { ElapsedTime: integer, HostName: string })
+---Assign a Lua callback for unsuccessful ping events.
+---@field ErrorHandler fun(response: { Error: string, HostName: string })
+
+--------------------------------------------------
+--- ## QRCode
+--- Use the QRCode library to generate a QR code graphic that links to a specified URL.
+--- For example, you could generate a QR code for a UCI button that, when scanned with a smartphone,
+--- takes the user to a website that provides instructions for using a conference room.
+---@class QRCode
+--- Generate a QR code SVG graphic.
+--- ### Arguments
+--- - `url`: The URL string to encode.
+--- - `mode`: Optional error correction mode string. Replace with low, medium, quartile, or high. Defaults to "medium" if not passed.
+---     - low = Level L, up to 7% error correction.
+---     - medium = Level M, up to 15% error correction.
+---     - quartile = Level Q, up to 25% error correction.
+---     - high = Level H, up to 30% error correction.
+---@field GenerateSVG fun(url: string, mode?: 'low' | 'medium' | 'quartile' | 'high'): SVGData
+QRCode = {}
+
+---@class SVGData: string
+---@field private __p_QRCodeBrand true
+
+--------------------------------------------------
+--- ## RapidJson
+--- Use the RapidJSON module to quickly encode and decode large Lua tables to and from JSON documents (strings).
+--- This may be useful in cases where an API is expecting a JSON string (instead of tables), 
+--- or if you want to convert a Lua table of values into a string that can then be saved in a control value.
+--- > Tip: RapidJSON is similar to the standard JSON module, but can handle large amounts of data without risk of raising execution count errors.
+--- > For this reason, it is recommended to use the RapidJSON module instead of the JSON module.
+--- ### Usage
+--- To use the RapidJSON module, add the following line to your script:
+--- ```lua
+--- ---@type RapidJson <- include for type inference
+--- rapidjson = require "rapidjson"
+--- ```
+---@class RapidJson
+---@field _NAME 'rapidjson'
+--- The current loaded rapidjson version. `"scm"` when not built with luarocks.
+---@field _VERSION string
+--- Encode a Lua table to JSON string. JSON object keys are sorted by this function.
+---
+--- This function does not support:
+--- - Q-SYS Controls
+--- - Serialport, TcpSocket, UdpSocket, Timer objects, etc.
+--- 
+--- Returns JSON string on success. Returns `nil` on failure, plus an error message as a second result.
+---@field encode fun(value: RapidJsonSerializable, opts: RapidJsonEncodeOpts): string?, string?
+--- Decode JSON to a Lua table.
+--- 
+--- Return table if JSON is an object or array.
+--- Return true, false, number and rapidjson.null respectively if JSON is a simple value.
+--- Return nil plus an error message as a second result when passed string is not a valid JSON.
+---@field decode fun(jsonstring: string): RapidJsonSerializable?, string?
+--- Load JSON into a Lua table.
+--- 
+--- Return table if JSON is an object or array.
+--- Return true, false, number and rapidjson.null respectively if JSON is a simple value.
+--- Return nil plus an error message as a second result when passed string is not a valid JSON.
+---@field load fun(filename: string): RapidJsonSerializable?, string?
+--- Creates a rapidjson Document object. Optionally create from a Lua table or string of JSON document.
+---@field Document fun(input: string | table): RapidJsonDocument
+--- Dump a Lua value to a JSON file.
+---@field dump fun(value: RapidJsonSerializable, filename: string, opts: RapidJsonEncodeOpts): boolean, string?
+--- The placeholder for null values.
+---@field null RapidJsonNullFn
+--- Create a new empty table that has the metatable field `__jsontype` set as 'object' so that the `encode` and `dump` function will encode it as a JSON object.
+---@field object fun(input?: table): table
+--- Create a new empty table that has the metatable field `__jsontype` set as 'array' so that the `encode` and `dump` function will encode it as a JSON array.
+---@field array fun(input?: table): table
+--- Creates a SchemaDocument from Document or a Lua table or a string contains a JSON schema.
+---@field SchemaDocument fun(input: RapidJsonDocument | table | string): RapidJsonSchemaDocument
+---Creates a SchemaValidator from a Schema Document
+---@field SchemaValidator fun(schema_doc: RapidJsonSchemaDocument): RapidJsonSchemaValidator
+
+---@class RapidJsonEncodeOpts 
+--- Set true to make output string to be pretty formated. Default is false.
+---@field pretty boolean 
+--- Set true to make JSON object keys be sorted. Default is false.
+---@field sort_keys boolean
+--- Set true to make empty table encode as JSON array. Default is false.
+---@field empty_table_as_array boolean
+
+---@class RapidJsonDocument
+---Parse JSON document contained in string s.
+---
+---Returns true on success. Returns false and additional error message when failed.
+---@field parse fun(self: RapidJsonDocument, s: string): boolean, string?
+---Get document member by JSON Pointer.
+---@field get fun(self: RapidJsonDocument, pointer: JsonPointer, default: RapidJsonSerializable): RapidJsonSerializable?
+---Set document member by JSON Pointer with specified value.
+---@field set fun(self: RapidJsonDocument, pointer: JsonPointer, value: RapidJsonSerializable)
+
+---@class RapidJsonSchemaDocument
+
+---@class RapidJsonSchemaValidator
+--- Validates a JSON document.
+--- 
+--- Returns true if the document is valid. Returns false and an extra error message if invalid.
+---@field validate fun(self: RapidJsonSchemaValidator, doc: RapidJsonDocument): boolean, string?
+
+---See [RFC 6901](https://www.rfc-editor.org/info/rfc6901/) for the full JSON pointer spec, or [this brief primer](https://gregsdennis.github.io/Manatee.Json/usage/pointer.html).
+---@class JsonPointer: string
+---@field private __jsonPointerBrand true
+
+---@alias RapidJsonSerializable boolean | RapidJsonNullFn | number | string | table
+---@alias RapidJsonNullFn fun(): function
+
+--------------------------------------------------
+--- ## SerialPorts
+--- > See the [full documentation](https://help.qsys.com/Content/Control_Scripting/Using_Lua_in_Q-Sys/SerialPorts.htm), replete with diagrams.
+--- 
+--- Serial port communication is supported via the RS-232 ports on some Q-SYS devices. You can use a scripting component, including Control Script and Block Controller, to create a serial port connection in Q-SYS.
+---@type SerialPort[]
+SerialPorts = {}
+
+---@class SerialPort
+---Lookup table of event types for use with the event handler. Identical to `TcpSocket` event types.
+---@field Events SerialPortEvents
+---Lookup table of EOL types for use with `:ReadLine()`. Identical to `TcpSocket` EOLs.
+---@field EOL SerialPortEOLType
+--- Function called on any serial event.
+---@field EventHandler fun(port: SerialPort, event: SerialPortEvent)
+--- Returns true if port is connected
+---@field IsOpen boolean
+--- Number of bytes of data in buffer
+---@field BufferLength integer
+---Attempts to open the serial port with the specified baud rate (up to 230400 bits per second).
+--- - `dataBits` - optional: 7, 8. Default = 8.
+--- - `parity` - optional with dataBits: "N" (None, default), "E" (Even), "O" (Odd).
+--- - `stop bits` - optional with dataBits and parity: 1 to one stop bit, 2 for two stop bits.
+---@field Open fun(self: SerialPort, baudRate: integer, dataBits?: 7 | 8, parity?: 'N' | 'E' | 'O', stopBits?: 1 | 2)
+---Closes the serial port
+---@field Close fun(self: SerialPort)
+---Writes specified data to the serial port. Raises error if port is not open.
+---@field Write fun(self: SerialPort, data: any)
+---Attempts to read up the 'length' bytes from serial buffer. Data is removed from serial buffer.
+---@field Read fun(self: SerialPort, length: integer): unknown
+---Attempts to read a 'line' from the serial buffer. `custom` is an optional string only used by `EOL.Custom`.
+---@field ReadLine 
+---| fun(self: SerialPort, EOL: SerialPortEOL): string
+---| fun(self: SerialPort, EOL: SerialPortEOLCustom, custom?: string): string
+---Searches the serial buffer for string `str` (starting at integer `start_pos`) and returns the index of where `str` is found. `start_pos` defaults to 1.
+---@field Search fun(self: SerialPort, start_pos?: integer): integer
+
+---@alias SerialPortEvent TcpSocketEvent
+---@alias SerialPortEvents TcpSocketEvents
+---@alias SerialPortEOL TcpSocketEOL
+---@alias SerialPortEOLType TcpSocketEOLType
+---@alias SerialPortEOLCustom TcpSocketEOLCustom
+
+--------------------------------------------------
+--- ## SerialServerPorts
+--- Use the SerialServerPorts library to emulate the functionality of Q-SYS hardware Serial Port components, while internally redirecting connection state and data bidirectionally to and from a remote serial server device. SerialServerPorts allows you to bridge the gap between serial wiring and Lua TcpSocket library paradigms.
+--- 
+--- If you already have a script that successfully interfaces with RS-232-controlled gear using native Q-SYS serial ports, it can now be wired to a Virtual Serial Port, which establishes a communication path to a remote networked device port. This port acts as a serial tunnel to the remote physical serial port.
+--- @type SerialServerPort[]
+SerialServerPorts = {}
+
+---@class SerialServerPort: SerialPort
+
+--------------------------------------------------
+--- ## Snapshot
+--- Use the Snapshot methods to view, load, and save snapshots in the running design.
+---@class Snapshot
+---Returns a table of snapshots in the design.
+---@field GetNames fun(): string[]
+---Loads a snapshot with the provided name and bank with an optional ramp time.
+---@field Load fun(bank_name: string, snapshot_num: integer, ramp?: number)
+---Saves a snapshot with a provided name and bank.
+---@field Save fun(bank_name: string, snpashot_num: integer)
+Snapshot = {}
+
+--------------------------------------------------
+--- ## 
 
 --------------------------------------------------
 --- ## Timer
@@ -1257,11 +1664,17 @@ local TcpSocketEvents = {}
 -- in lieu of a proper enum type, I'm using so-called 'opaque' classes and inheritance
 
 ---@class TcpSocketEOLType
+---The end of line is any sequence of any number of carriage return and/or linefeed characters. This is the appropriate choice if the protocol uses simply a carriage return as the end of message.
 ---@field Any TcpSocketEOLAny
+---The end of the line is an optional carriage return, followed by a linefeed. (In other words, it is either a `\r\n` or a `\n`.) This format is useful in parsing text-based Internet protocols, since the standards generally prescribe a `\r\n` line-terminator, but nonconformant clients sometimes use just `\n`.
 ---@field CrLf TcpSocketEOLCrLf
+---The end of a line is a single carriage return, followed by a single linefeed. (This is also known as `\r\n`. The ASCII values are `0x0D 0x0A`).
 ---@field CrLfStrict TcpSocketEOLCrLfStrict
+---The end of a line is a single linefeed character. (This is also known as `\n`. It is ASCII value is `0x0A`.)
 ---@field Lf TcpSocketEOLLf
+---The end of line is a single byte with the value 0 — an ASCII `NUL`.
 ---@field Null TcpSocketEOLNull
+---The end of line is defined by the string passed into the `:ReadLine()` method.
 ---@field Custom TcpSocketEOLCustom
 
 ---@class TcpSocketEOL

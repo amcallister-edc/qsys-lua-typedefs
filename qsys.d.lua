@@ -1551,7 +1551,188 @@ SerialServerPorts = {}
 Snapshot = {}
 
 --------------------------------------------------
---- ## 
+--- ## SNMP
+--- Use the SNMP library in Lua to monitor OIDs obtained from an SNMP-enabled device's MIB file.
+--- 
+--- The SNMPSession.New() function will create a new SNMP session.
+---@class SNMPSessionBuilder
+---@field New
+---| fun(session_type: SNMPSessionTypeV2): SNMPSessionV2
+---| fun(session_type: SNMPSessionTypeV3): SNMPSessionV3
+SNMPSession = {}
+
+--- ## SNMP
+--- Use the SNMP library in Lua to monitor OIDs obtained from an SNMP-enabled device's MIB file.
+--- 
+--- The SNMP class holds a series of utility tables for data types, auth types, and session types.
+---@class SNMP
+---@field SessionType SNMPSessionTypeTable
+---@field AuthType SNMPAuthType
+---@field AuthProt SNMPAuthProt
+---@field PrivProt SNMPPrivProt
+---@field SNMPDataType SNMPDataTypeTable
+SNMP = {}
+
+---@class _SNMPSession
+---@field setHostName fun(self: _SNMPSession, host_name: string)
+---Initiate the connection to the corresponding session.
+---@field startSession fun(self: _SNMPSession)
+---Request an object ID (OID) and pass the response to a Lua callback.
+---@field getRequest fun(self: _SNMPSession, oid: string, callback: fun(dataout: unknown))
+---Set a new value for a specified OID.
+---@field setRequest fun(self: _SNMPSession, oid: string, type: SNMPDataType, callback: fun(dataout: unknown))
+---Assign the Lua callback for successful SNMP events.
+---@field EventHandler fun(response: SNMPEventHandlerResponse)
+---Assign the Lua callback for unsuccessful SNMP events.
+---@field ErrorHandler fun(response: SNMPErrorHandlerResponse)
+
+---@class SNMPSessionV2: _SNMPSession
+---For SNMP v2 sessions only, set the community name for the session.
+---@field setCommunity fun(self: SNMPSessionV2, community_name: string)
+
+---@class SNMPSessionV3: _SNMPSession
+---For SNMP v3 only, set the authorization type for the session.
+---@field setAuthType fun(self: SNMPSessionV3, auth_type: SNMPAuthType)
+---For SNMP v3 only, set the authorization protocol for the session.
+---@field setAuthProt fun(self: SNMPSessionV3, auth_protocol: SNMPAuthProt)
+---For SNMP v3 only, set the privacy protocol for the session.
+---@field setPrivProt fun(self: SNMPSessionV3, priv_protocol: SNMPPrivProt)
+---For SNMP v3 only, set the user name for the session.
+---@field setUserName fun(self: SNMPSessionV3, username: string)
+---For SNMP v3 only, set the authorization pass phrase for the session.
+---@field setPassPhrase fun(self: SNMPSessionV3, passphrase: string)
+---For SNMP v3 only, set the privacy pass phrase for the session.
+---@field setPrivPassPhrase fun(self: SNMPSessionV3, priv_passphrase: string)
+
+---@class SNMPSessionTypeTable
+---@field v2 SNMPSessionTypeV2
+---@field v3 SNMPSessionTypeV3
+
+---@class SNMPSessionTypeV2
+---@field private __SNMPSessionTypeV2Brand true
+---@class SNMPSessionTypeV3
+---@field private __SNMPSessionTypeV3Brand true
+
+--- Handlers
+
+---@class SNMPEventHandlerResponse 
+---The integer ID for bookkeeping purposes.
+---@field RequestID integer
+---The object ID for the response.
+---@field OID string
+---The string representation for the current state of the project.
+---@field Value string
+---The host name for the response.
+---@field HostName string
+
+---@class SNMPErrorHandlerResponse
+---@field Error "Time Out" | "Send Failed" | "Sec Error" | "SNMP Error" | "No Such Instance" | "No Such Object"
+
+--- Auth Type
+
+---@class SNMPAuthTypeTable
+---@field NoAuth SNMPNoAuth 
+---@field AuthNoPriv SNMPAuthNoPriv
+---@field AuthPriv SNMPAuthPriv
+
+---@class SNMPAuthType
+---@field private __SNMPAuthTypeBrand true
+
+---@class SNMPNoAuth: SNMPAuthType
+---@field private __SNMPNoAuthBrand true
+---@class SNMPAuthNoPriv: SNMPAuthType
+---@field private __SNMPAuthNoPrivBrand true
+---@class SNMPAuthPriv: SNMPAuthType
+---@field private __SNMPAuthPrivBrand true
+
+--- Auth Protocol
+
+---@class SNMPAuthProtTable
+---@field NoAuth SNMPAuthProtNoAuth
+---@field MD5 SNMPAuthProtMD5
+---@field SHA SNMPAuthProtSHA
+
+---@class SNMPAuthProt
+---@field private __SNMPAuthProtBrand true
+
+---@class SNMPAuthProtNoAuth: SNMPAuthProt
+---@field private _SNMPAuthProtNoAuthBrand true
+---@class SNMPAuthProtMD5: SNMPAuthProt
+---@field private _SNMPAuthProtMD5Brand true
+---@class SNMPAuthProtSHA: SNMPAuthProt
+---@field private _SNMPAuthProtSHABrand true
+
+--- Privacy Protocol
+
+---@class SNMPPrivProtTable
+---@field NoPriv SNMPPrivProtNoPriv
+---@field AES SNMPPrivProtAES
+---@field DES SNMPPrivProtDES
+
+---@class SNMPPrivProt
+---@field private __SNMPPrivProtBrand true
+
+---@class SNMPPrivProtNoPriv: SNMPPrivProt
+---@field private _SNMPPrivProtNoPrivBrand true
+---@class SNMPPrivProtAES: SNMPPrivProt
+---@field private _SNMPPrivProtAESBrand true
+---@class SNMPPrivProtDES: SNMPPrivProt
+---@field private _SNMPPrivProtDESBrand true
+
+--- Data Types
+
+---@class SNMPDataTypeTable
+---@field unknown SNMPDataTypeUnknown
+---@field integer32 SNMPDataTypeInteger32
+---@field unsigned32 SNMPDataTypeUnsigned32
+---@field unsigned_integer32 SNMPDataTypeUnsignedInteger32
+---@field timeticks SNMPDataTypeTimeticks
+---@field ip_address SNMPDataTypeIpAddress
+---@field object_id SNMPDataTypeObjectId
+---@field octet_string SNMPDataTypeOctetString
+---@field hex SNMPDataTypeHex
+---@field decimal SNMPDataTypeDecimal
+---@field bit_string SNMPDataTypeBitString
+---@field integer64 SNMPDataTypeInteger64
+---@field unsigned64 SNMPDataTypeUnsigned64
+---@field float32 SNMPDataTypeFloat32
+---@field double64 SNMPDataTypeDouble64
+
+---@class SNMPDataType
+---@field private _SNMPDataTypeBrand true
+
+---@class SNMPDataTypeUnknown: SNMPDataType
+---@field private _SNMPDataTypeUnknownBrand true
+---@class SNMPDataTypeInteger32: SNMPDataType
+---@field private _SNMPDataTypeInteger32Brand true
+---@class SNMPDataTypeUnsigned32: SNMPDataType
+---@field private _SNMPDataTypeUnsigned32Brand true
+---@class SNMPDataTypeUnsignedInteger32: SNMPDataType
+---@field private _SNMPDataTypeUnsigned_integer32Brand true
+---@class SNMPDataTypeInteger64: SNMPDataType
+---@field private _SNMPDataTypeInteger64Brand true
+---@class SNMPDataTypeUnsigned64: SNMPDataType
+---@field private _SNMPDataTypeUnsigned64Brand true
+---@class SNMPDataTypeFloat32: SNMPDataType
+---@field private _SNMPDataTypeFloat32Brand true
+---@class SNMPDataTypeDouble64: SNMPDataType
+---@field private _SNMPDataTypeDouble64Brand true
+---@class SNMPDataTypeTimeticks: SNMPDataType
+---@field private _SNMPDataTypeTimeticksBrand true
+---@class SNMPDataTypeIpAddress: SNMPDataType
+---@field private _SNMPDataTypeIp_addressBrand true
+---@class SNMPDataTypeObjectId: SNMPDataType
+---@field private _SNMPDataTypeObject_idBrand true
+---@class SNMPDataTypeOctetString: SNMPDataType
+---@field private _SNMPDataTypeOctet_stringBrand true
+---@class SNMPDataTypeHex: SNMPDataType
+---@field private _SNMPDataTypeHexBrand true
+---@class SNMPDataTypeDecimal: SNMPDataType
+---@field private _SNMPDataTypeDecimalBrand true
+---@class SNMPDataTypeBitString: SNMPDataType
+---@field private _SNMPDataTypeBit_stringBrand true
+
+--------------------------------------------------
 
 --------------------------------------------------
 --- ## Timer

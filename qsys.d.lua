@@ -1553,8 +1553,8 @@ Snapshot = {}
 --------------------------------------------------
 --- ## SNMP
 --- Use the SNMP library in Lua to monitor OIDs obtained from an SNMP-enabled device's MIB file.
---- 
---- The SNMPSession.New() function will create a new SNMP session.
+--- > Note: In the SNMP model, Q-SYS acts as the SNMP *Manager*, 
+--- > while the device you intend to monitor runs an SNMP *Agent* that allows for monitoring.
 ---@class SNMPSessionBuilder
 ---@field New
 ---| fun(session_type: SNMPSessionTypeV2): SNMPSessionV2
@@ -1733,6 +1733,34 @@ SNMP = {}
 ---@field private _SNMPDataTypeBit_stringBrand true
 
 --------------------------------------------------
+--- ## SNMPTrap
+--- Use the SNMPTrap library in Lua to receive trap notifications from an SNMP-enabled device.
+--- > Note: In the SNMP model, Q-SYS acts as the SNMP *Manager*, 
+--- > while the device you intend to monitor runs an SNMP *Agent* that allows for monitoring.
+---@class SNMPTrap
+---@field New fun(trap_name: string): SNMPTrapListener
+SNMPTrap = {}
+
+---@class SNMPTrapListener
+---Begin a trap listening session.
+---@field startSession fun(self: SNMPTrapListener)
+---Assign a Lua callback for successful SNMP events.
+---@field EventHandler fun(response: SNMPTrapEventHandlerResponse)
+---Assign a Lua callback for unsuccessful SNMP events.
+---@field ErrorHandler fun(response: SNMPTrapErrorHandlerResponse)
+
+---@class SNMPTrapEventHandlerResponse
+---The integer ID for bookkeeping purposes.
+---@field RequestID integer
+---The object ID for the response.
+---@field OID string
+---The string representation for the current state of the project.
+---@field Value string
+---The host name for the response.
+---@field HostName string
+
+---@class SNMPTrapErrorHandlerResponse
+---@field Error string
 
 --------------------------------------------------
 --- ## Timer

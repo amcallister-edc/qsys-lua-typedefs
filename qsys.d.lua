@@ -2118,3 +2118,29 @@ Uci = {}
 ---@field handler fun(index: integer)
 
 ---@alias UciGetLayerResponse { [string]: { [string]: { [string]: boolean } } }
+
+
+--------------------------------------------------
+--- ## WebSocket
+--- WebSocket enables two-way communication between a client running code in a controlled environment to a remote host that has opted-in to communications from that code. The security model used for this is the origin based security model commonly used by web browsers. WebSocket consists of an opening handshake followed by basic message framing, layered over TCP. The goal of this technology is to provide a mechanism for browser-based applications that need two-way communication with servers that does not rely on opening multiple HTTP connections.
+---@class WebSocketBuilder
+---@field New fun(): WebSocket
+WebSocket = {}
+
+---@class WebSocket
+---Connect to host with given protocol (ws or wss) to URL and port with optional sub-protocol.
+---@field Connect fun(self: WebSocket, protocol: 'ws' | 'wss', host: string, url: string, port: integer, sub_protocol?: string, headers: table<string, string>)
+---Sends a message to the server. If `is_binary` is true, will write the message as binary, otherwise as ascii.
+---@field Write fun(self: WebSocket, message: string, is_binary: boolean)
+---Close the connection to the server.
+---@field Close fun(self: WebSocket)
+---Function to be called upon connection.
+---@field Connected fun(self: WebSocket)
+---Function to be called when a new message is received.
+---@field Data fun(self: WebSocket, ws: WebSocket, data: string)
+---Function to be called when an error occurs.
+---@field Error fun(self: WebSocket, ws: WebSocket, err: string)
+---Function to be called when the socket is closed.
+---@field Closed fun(self: WebSocket, ws: WebSocket)
+---Ping is used to keep a WebSocket connection alive.
+---@field Ping fun(self: WebSocket, ws: WebSocket)

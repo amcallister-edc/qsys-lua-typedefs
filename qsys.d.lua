@@ -255,6 +255,49 @@ Email = {}
 local EzSVG
 
 --------------------------------------------------
+--- ## HttpClient
+---@class HttpClient
+---@field Download fun(opts: HttpQueryOpts) Identical to `HttpClient.Get`
+---@field Upload fun(opts: HttpUploadOpts)
+---@field CreateUrl fun(opts: HttpCreateUrlOpts): string
+---@field EncodeParams fun(params: table<string, string>): string
+---@field EncodeString fun(s: string): string
+---@field DecodeString fun(s: string): string
+---@field Get fun(opts: HttpQueryOpts) Identical to `HttpClient.Download`
+---@field Put fun(opts: HttpMutationOpts)
+---@field Post fun(opts: HttpMutationOpts)
+---@field Patch fun(opts: HttpMutationOpts)
+---@field Delete fun(opts: HttpQueryOpts)
+HttpClient = {}
+
+---@class HttpQueryOpts Options for get and delete methods (no data/request body)
+---@field Url string
+---@field Headers table<string, string>?
+---@field User string?
+---@field Password string?
+---@field Auth HttpAuthOpts? default 'any'
+---@field Timeout number?
+---@field EventHandler HttpEventHandler<HttpQueryOpts>
+
+---@class HttpMutationOpts: HttpQueryOpts Options for post, patch, and put methods (includes request body)
+---@field Data string
+---@field EventHandler HttpEventHandler<HttpMutationOpts>
+
+---@class HttpUploadOpts: HttpMutationOpts Options for upload method (allows specifying HTTP method)
+---@field Method HttpUploadMethod
+
+---@alias HttpCreateUrlOpts {
+--- Host: string,
+--- Path: string?,
+--- Port: integer?,
+--- Query: table<string, string>?,
+---}
+
+---@alias HttpEventHandler<T> fun(table: T, code: integer, data: string?, error: string?, headers: table<string, string>)
+---@alias HttpAuthOpts 'any' | 'basic' | 'digest'
+---@alias HttpUploadMethod 'POST' | 'PUT' | 'PATCH'
+
+--------------------------------------------------
 --- ## JSON
 --- Use the JSON module to encode and decode Lua tables to and from JSON strings.
 --- > Note: For faster performance, and to avoid raising execution count errors with large amounts of data, use RapidJSON instead.
@@ -1871,49 +1914,6 @@ System = {}
 
 
 --------------------------------------------------
---- ## HttpClient
----@class HttpClient
----@field Download fun(opts: HttpQueryOpts) Identical to `HttpClient.Get`
----@field Upload fun(opts: HttpUploadOpts)
----@field CreateUrl fun(opts: HttpCreateUrlOpts): string
----@field EncodeParams fun(params: table<string, string>): string
----@field EncodeString fun(s: string): string
----@field DecodeString fun(s: string): string
----@field Get fun(opts: HttpQueryOpts) Identical to `HttpClient.Download`
----@field Put fun(opts: HttpMutationOpts)
----@field Post fun(opts: HttpMutationOpts)
----@field Patch fun(opts: HttpMutationOpts)
----@field Delete fun(opts: HttpQueryOpts)
-HttpClient = {}
-
----@class HttpQueryOpts Options for get and delete methods (no data/request body)
----@field Url string
----@field Headers table<string, string>?
----@field User string?
----@field Password string?
----@field Auth HttpAuthOpts? default 'any'
----@field Timeout number?
----@field EventHandler HttpEventHandler<HttpQueryOpts>
-
----@class HttpMutationOpts: HttpQueryOpts Options for post, patch, and put methods (includes request body)
----@field Data string
----@field EventHandler HttpEventHandler<HttpMutationOpts>
-
----@class HttpUploadOpts: HttpMutationOpts Options for upload method (allows specifying HTTP method)
----@field Method HttpUploadMethod
-
----@alias HttpCreateUrlOpts {
---- Host: string,
---- Path: string?,
---- Port: integer?,
---- Query: table<string, string>?,
----}
-
----@alias HttpEventHandler<T> fun(table: T, code: integer, data: string?, error: string?, headers: table<string, string>)
----@alias HttpAuthOpts 'any' | 'basic' | 'digest'
----@alias HttpUploadMethod 'POST' | 'PUT' | 'PATCH'
-
---------------------------------------------------
 --- UdpSocket
 
 ---@class UdpSocket
@@ -2014,7 +2014,6 @@ TcpSocketSever = {}
 ---@field Close fun(self: TcpServer)
 ---Function to be called on any socket or event.
 ---@field EventHandler TcpSocketEventHandler
-
 
 --------------------------------------------------
 --- ## Uci

@@ -1851,6 +1851,26 @@ Ssh = {}
 Timer = {}
 
 --------------------------------------------------
+--- ## System
+--- 
+--- Use the system functions to return Q-SYS environment information.
+---@class System
+---The build number of the Q-SYS environment. For example, for version `7.1.0` this will be `0`, for `7.1.1` it will be `1`.
+---@field BuildVersion string
+---The Q-SYS core's Locking ID, which is used for Q-SYS feature license activation. For more information, see [Licensing](https://help.qsys.com/Content/Core_Manager/Core_Management/Licensing.htm).
+---@field LockingId string
+---Whether or not the design is emulating.
+---@field IsEmulating boolean
+---The major version number of the Q-SYS environment. For example, for version `7.1.0` this will be `7`.
+---@field MajorVersion string
+---The minor version number of the Q-SYS environment. For example, for version `7.1.0` this will be `1`.
+---@field MinorVersion string
+---The complete version number of the Q-SYS environment.
+---@field Version string
+System = {}
+
+
+--------------------------------------------------
 --- ## HttpClient
 ---@class HttpClient
 ---@field Download fun(opts: HttpQueryOpts) Identical to `HttpClient.Get`
@@ -1921,7 +1941,7 @@ UdpSocket = {}
 ---@field New fun(): TcpSocket
 ---@field Connect fun(self, ipAddress: string, port: string)
 ---@field Disconnect fun()
----@field EventHandler fun(sock: TcpSocket, evt: TcpSocketEvents, err: string?)
+---@field EventHandler TcpSocketEventHandler
 ---@field ReadLine
 ---| fun(self: TcpSocket, EOL: TcpSocketEOL): string
 ---| fun(self: TcpSocket, EOL: TcpSocketEOLCustom, custom: string): string
@@ -1973,3 +1993,25 @@ local TcpSocketEvents = {}
 ---@class TcpSocketEOLLf: TcpSocketEOL
 ---@class TcpSocketEOLNull: TcpSocketEOL
 ---@class TcpSocketEOLCustom: TcpSocketEOL
+
+---@alias TcpSocketEventHandler fun(sock: TcpSocket, evt: TcpSocketEvents, err: string?)
+
+--------------------------------------------------
+--- ## TcpSocketServer
+--- The TcpServer object allows Q-SYS Core processors to accept client TCP/IP connections from devices on the network.
+---
+--- TcpSocketServer is different from the TcpSocket library because of the inbound/waiting nature of a TCP server. TcpSocket generally allows Q-SYS to establish outgoing TCP client sessions to remote TCP servers. The TcpSocketServer library enables a script to create a TCP "listener" on a specific TCP port. This listener isn't the individual TCP socket itself – it "emits" a unique TcpSocket instance whenever a remote TCP client connects to the listen port. Thus, the TcpSocketServer instance's EventHandler is where the specific incoming TCP socket connection is granted a unique socket instance (the argument of the TcpSocketServer's EventHandler function). The EventHandler target function for this new socket instance will be defined as an anonymous function or (more likely) as a reference to a separate socket event handling function.
+--- > Note: If multiple incoming socket connections are made, a separate socket instance (and EventHandler) are created by the Lua runtime engine for each connection and all socket transactions are handled by each socket connection's separate EventHandler instances (which are assigned only as necessary). The IP address of the connecting device will be available in each sock instance, see .PeerAddress for more information.
+---@class TcpSocketServer
+--- Creates a new TcpServer.
+---@field New fun(): TcpServer
+TcpSocketSever = {}
+
+---@class TcpServer
+---Opens the TcpServer on the specified TCP port on all network interfaces.
+---@field Listen fun(self: TcpServer, port: integer)
+---Close the TcpServer and disconnect the socket.
+---@field Close fun(self: TcpServer)
+---Function to be called on any socket or event.
+---@field EventHandler TcpSocketEventHandler
+

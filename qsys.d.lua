@@ -1763,6 +1763,84 @@ SNMPTrap = {}
 ---@field Error string
 
 --------------------------------------------------
+--- ## SSH
+--- 
+--- The Ssh object allows Q-SYS cores to make secure client connections to devices on the network. 
+--- It is very similar to TcpSocket, but requires additional connection arguments (host, port, user, password).
+--- Unlike TcpSocket, a standard, unified event handler function is not supported. 
+--- Additionally, compared to TcpSocket, there is a LoginFailed event handler that is called if login credentials are incorrect.
+--- 
+--- > Note: Our implementation supports the following public key algorithms: ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, ssh-rsa, rsa-sha2-512, rsa-sha2-256,ssh-dss.
+---@class SSHBuilder
+---@field New fun(): SSH
+Ssh = {}
+
+---@class SSH
+---Attempts to connect using the specified host address, port, and credentials.
+---@field Connect fun(self: SSH, host: string, port: integer, user: string, password: string)
+---Disconnects the socket.
+---@field Disconnect fun(self: SSH)
+---Writes specified data to the socket. Raises error if socket is not connected.
+---@field Write fun(self: SSH, data: string)
+---Attempts to read up to 'length' bytes from socket. These bytes are removed from the buffer, leaving any remaining bytes beyond the 'length' specified.
+---
+---Returns a string containing the number of bytes requested or the number of bytes available, whichever comes first. Returns Nil if the buffer is empty.
+---@field Read fun(self: SSH, length: integer): string
+---Attempts to read a 'line' from the socket buffer. Choose the EOL from the `TcpSocket.EOL` table.
+---
+---Returns a string of the read contents up until the EOL sequence, or returns `nil` if the EOL was not found.
+---@field ReadLine 
+---| fun(self: SSH, eol_keyword: TcpSocketEOL): string?
+---| fun(self: SSH, eol_keyword: TcpSocketEOLCustom, custom: string): string?
+---Searches the socket buffer for string (starting at integer 'start_pos') and returns the index of where `str` is found. `start_pos` defaults to 1.
+---
+---Returns the integer index of the substring. Returns `nil` if not found.
+---@field Search fun(str: string, start_pos?: integer): integer?
+---Set a public key in SSH-format `<algorithm> <key> <comment>`. Example:
+---
+---`ssh.PublicKey = "ssh-ed12345-cert-v01@openssh.com AAAAIHNza1234567890 Comment"`
+---@field PublicKey string
+---Set a private key in OpenSSL PEM format:
+---```
+---[[-----begin openssh private key-----]]
+---1234567890123456789012345678901234567890
+---........
+---[[-----end openssh private key-----]]
+---```
+---@field PrivateKey string
+---Set a password used in conjunction with the private key (if it is password-protected).
+---@field PrivateKeyPassword string
+---Set the certificate string for certificate-based access.
+---@field Certificate string
+---Event handler to be called upon connection to remote host.
+---@field Connected fun(tcpTable: table)
+---Event handler to be called when socket is attempting to reconnect to the remote host.
+---@field Reconnect fun(tcpTable: table)
+---Event handler to be called when there is new data available in the socket buffer.
+---@field Data fun(tcpTable: table)
+---Event handler to be called when the socket is closed by the remote host.
+---@field Closed fun(tcpTable: table)
+---Event handler to be called upon a failed login.
+---@field LoginFailed fun(tcpTable: table)
+---Event handler to be called when the socket is closed due to an error.
+---@field Error fun(tcpTable: table, err: unknown)
+---Event handler to be called when a socket is closed due to read/write timeout.
+---@field Timeout fun(tcpTable: table, err: unknown)
+---Time, in seconds, to wait for data to be available on socket before raising an error. Default is 0.
+---@field ReadTimeout number
+---Time, in seconds, to wait for data write to complete before raising an error. Default is 0.
+---@field WriteTimeout number
+---Time, in seconds, to wait before attempting to reconnect - `0` disables automatic reconnection. Default is 5. 
+---@field ReconnectTimeout number
+---(read-only) `true` if the socket is connected.
+---@field IsConnected boolean
+---Sets interactive mode for SSH connections, opening a PTY (pseudoterminal). Set this property to `true` if you device requires this.
+---Default is `false`.
+---@field IsInteractive boolean
+---Amount of data in the buffer, in bytes.
+---@field BufferLength integer
+
+--------------------------------------------------
 --- ## Timer
 ---@class Timer
 ---@field New fun(): Timer

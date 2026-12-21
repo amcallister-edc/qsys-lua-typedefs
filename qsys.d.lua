@@ -6,11 +6,42 @@
 --------------------------------------------------
 -- Text Controller Props
 
----Controls base class. Extend from here with `---@class Controls: ControlIO`
+---## Controls IO
+---Base class for `Controls`. Extend from here in your definition file.
+---
+---Example:
+---```lua
+------@class Controls: ControlIO
+------@field Vol: Control_Knob
+---Controls = {}
+---```
 ---@class ControlIO
----@field Inputs unknown
----@field Outputs unknown
+---Table representing a Control Script's input pins, used to access the properties and methods of controls wired to the control script.
+---`EventHandler` is used to assign event handlers to inputs.
+---@field Inputs ControlIOInput[]
+---Table representing a Control Script's output pins, used to write values of controls wired to the control script. `.EventHandler` is used to assign event handlers to inputs.
+---@field Outputs ControlIOOutput[]
+
+---@class ControlIOInput
+---@field private __controlIOInputBrand true
+---Floating point value of control. If you pass in a Boolean, it is converted to either a 0 ( false ) or 1 ( true ).
+---@field Value number
+---Table of floating point values of controls. Only used when connected to controls that create tables of values such as the 2D panner, RTA - Band-Pass or Responsalyzer, Meters.
+---@field Values number[]
+---@field Position number
+---@field String string
+---@field Boolean boolean
+---@field Index integer
 ---@field EventHandler fun(changedControl: _p_Control)
+
+---@class ControlIOOutput
+---@field private __controlIOOutputBrand true
+---@field Value number floating point value of control
+---@field Position number floating point position which goes from 0.0 -> 1.0
+---@field String string string representation of control value
+---@field RampTime number defaults to 0 seconds
+---@field Index integer index of control
+---@field Legend string string representing the Legend of a button or a fader.
 
 -- Control prototype
 ---@class _p_Control
@@ -69,19 +100,162 @@
 ---@field private __Control_ArrayBrand true
 
 --------------------------------------------------
---- Timer
-
----@class Timer
----@field New fun(): Timer
----@field EventHandler fun()
----@field Start fun(self: Timer, duration: number) Duration in seconds
----@field Stop fun(self: Timer)
----@field CallAfter fun(callback: function, delay: number)
-Timer = {}
+--- ## ChannelGroup
+--- Used when a Control Script is located inside a Channel Group. The .Index property is used to determine which Channel Group is currently selected.
+---@class ChannelGroup
+---Integer value, 1-n, indicates which channel of the Channel Group, 0 indicated not in Channel Group. If multiple groups are selected, the index of the first group is returned.
+---@field Index integer
+ChannelGroup = {}
 
 --------------------------------------------------
--- HttpClient
+--- ## Crypto
+--- Use the Crypto commands to encode and decode ASCII text strings to and from Base64, as well as obtain CRC16, HMAC, and MD5 values for specified strings.
+---@class Crypto
+---@field Base64Encode fun(value: string, pad: boolean?): string Compute the Base64 of a specified string.
+---@field Base64Decode fun(value: string): string Convert the Base64 of a specified value to a string.
+---@field CRC16Compute fun(value: string): string Compute the CRC16 of a specified value.
+---@field Cipher _CryptoCipherTable Table with values for supported ciphers.
+---@field Decrypt fun(cipher: CryptoCipherAlgorithm, key: string, iv: string, cipher_text: string): string `iv` can be an empty string. `key` and `iv` must match the length of the cipher.
+---@field Digest fun(algorithm: CryptoDigestAlgorithm, data: string): string Compute the message digest of specified data using a specified hashing algorithm.
+---@field Encrypt fun(cipher: CryptoCipherAlgorithm, key: string, iv: string, message: string, padding: boolean?): string Block-based encryption. Will raise error on failure.<br />`iv` can be an empty string. `key` and `iv` must match the length of the cipher. Will raise an error on failure.
+---@field GetRandomBytes fun(count: integer): string Create a series of random bytes.
+---@field Hash _CryptoHashTable Table with values for supported hash functions. Not all hashes are necessarily supported in every function.
+---@field HMAC fun(algorithm: CryptoHmacAlgorithm, key: string, data: string): string Compute the message authentication code of specified data using a specified hashing algorithm and key.
+---@field MD5Compute fun(value: string): string Compute the MD5 hash of a specified value.
+---@field PBKDF2 fun(password: string, salt: string, iterations: integer, keylen: integer, digest: CryptoHashAlgorithm): string Implementation of Password-Based Key Derivation Function 2. Will raise error on failure.
+Crypto = {}
 
+---@class _CryptoCipherTable
+---@field AES_128_CBC AES_128_CBC
+---@field AES_128_ECB AES_128_ECB
+---@field AES_256_CBC AES_256_CBC
+---@field AES_256_ECB AES_256_ECB
+
+---@class CryptoCipherAlgorithm
+---@field private __cryptoCipherAlgorithmBrand true
+
+---@class AES_128_CBC: CryptoCipherAlgorithm
+---@class AES_128_ECB: CryptoCipherAlgorithm
+---@class AES_256_CBC: CryptoCipherAlgorithm
+---@class AES_256_ECB: CryptoCipherAlgorithm
+
+---@alias CryptoDigestAlgorithm 'md' | 'sha1' | 'sha256' | 'sha512'
+---@alias CryptoHmacAlgorithm 'md' | 'sha1' | 'sha256' | 'sha512'
+
+---@class _CryptoHashTable
+---@field MD5 _CryptoHash_md5
+---@field SHA1 _CryptoHash_sha1
+---@field SHA256 _CryptoHash_sha256
+---@field SHA512 _CryptoHash_512
+
+---@class CryptoHashAlgorithm
+---@field private __cryptoHashAlgorithmBrand true
+
+---@class _CryptoHash_md5: CryptoHashAlgorithm
+---@class _CryptoHash_sha1: CryptoHashAlgorithm
+---@class _CryptoHash_sha256: CryptoHashAlgorithm
+---@class _CryptoHash_512: CryptoHashAlgorithm
+
+--------------------------------------------------
+--- ## Dante API: Browser
+---Creates a browser object that discovers Dante devices on the network. This is useful for knowing whether a device exists on the network.
+---@class DanteBrowser
+---@field New fun(): DanteBrowserInstance
+DanteBrowser = {}
+
+---@class DanteBrowserInstance
+---@field Browse fun(device_name: string, event: 'ADDED' | 'REMOVED')  This function is called when a device is added or removed from the network.
+
+--- ## Dante API: Device
+---Creates an object that gives access to a specific device on the network. It allows the script to set the GPIO state of the device (for example, turn on LEDs) as well as receive GPIO events (for example, when a button is pressed on the device).
+---@class DanteDevice
+---@field New fun(): DanteDeviceInstance
+DanteDevice = {}
+
+---@class DanteDeviceInstance
+---@field SetGpio fun(self: DanteDeviceInstance, value: integer, mask: integer): integer Sets the GPIO state on the device. Value and mask are integers. Returns a numeric ID for the call.
+---@field GetGpio fun(self: DanteDeviceInstance): integer Requests the current state of the GPIO. Returns a numeric ID for the call.
+---@field Gpio fun(opts: GpioCallbackArgs) Function callback for when GPIO status changes on the device.
+---Function callback to determine if the set call succeeded. It takes two arguments: SetID and errorString. The latter will be nil if the call is successful.
+---@field Response fun(setID: integer, error: string?)
+---Function callback to subscribe to the KeepAlive channel. Allows events when the device connection is lost and is established.
+---@field EventHandler fun(device_name: string, event: 'CONNECTION' | 'NO_CONNECTION')
+
+---@class GpioCallbackArgs
+---@field TriggerMask integer bit mask of what changed
+---@field InputMask integer bit mask of pins set as input
+---@field InputValue integer value of pins set as input
+---@field OutputMask integer bit mask of pins set as output
+---@field OutputValue integer value of pins set as output
+
+--------------------------------------------------
+--- ## Design
+--- Use the Design functions to return design status and inventory information.
+---@class Design
+---@field GetStatus fun(): Design_GetStatusResult Return a status table containing design information.
+---@field GetInventory fun(): Design_GetInventoryResult Return a table of design inventory information, and the details for each inventory item.
+Design = {}
+
+---@class Design_GetStatusResult
+---@field private __design_GetStatusResultBrand true
+---@field DesignName string
+---@field Platform 'Emulator' | string
+---@field IsRedundant boolean
+---@field DesignCode string
+
+---@class Design_GetInventoryResult
+---@field private __design_GetInventoryResult true
+---@field Type string
+---@field Name string
+---@field Location string
+---@field Model string
+---@field Status { Message: string, Code: integer }
+
+--------------------------------------------------
+--- ## dir (Directory)
+---Use the directory commands to list folders and files, create folders, and delete folders within the `media/` or `design/` locations on the file system. For security and stability reasons, these are the only locations accessible by the Lua libraries.
+---
+---The `media/` folder is the location for all media files, while the `design/` folder is the location where uncompressed design configuration files reside while a design is being emulated or running on a Q-SYS Core processor. (It is not intended for storage of user-created design files, and is not remotely accessible.)
+---@class dir
+---List directories and files at specified path. `path` must begin with `media/` or `design/`.
+---@field get fun(path: string): { name: string, type: 'file' | 'directory', size: integer }[]?
+---Create a directory at the specified path. `path` must begin with `media/` or `design/`.
+---@field create fun(path: string)
+---
+---Remove an empty directory at the specified path.
+---- `path` must begin with `media/` or `design/`
+---- target must be a directory
+---- directory must be empty
+---@field remove fun(path: string)
+dir = {}
+
+--------------------------------------------------
+--- ## Email
+---Similar to the E-mailer component, the Email library allows creation of emails directly from a Lua script.
+---@class Email
+---@field Send fun(opts: EmailSendOpts)
+Email = {}
+
+---@class EmailSendOpts
+---@field From string
+---@field Subject string
+---@field Body string
+---@field To string[]
+---@field CC string[]
+---@field Server string
+---note: If a username is not specified, it will be taken from the 'From' field.
+---@field Username string?
+---@field Password string
+---@field EventHandler fun(opts: EmailSendOpts, error: string?) Function to call with status.
+
+--------------------------------------------------
+--- ## EzSVG
+--- **Types not implemented**. [EzSVG](https://github.com/cappelnord/EzSVG/) is an external library with no Q-SYS specific documentation. It has also not been maintained since January 2024.
+---@deprecated
+local EzSVG
+
+--------------------------------------------------
+--- ## HttpClient
 ---@class HttpClient
 ---@field Download fun(opts: HttpQueryOpts) Identical to `HttpClient.Get`
 ---@field Upload fun(opts: HttpUploadOpts)
@@ -98,9 +272,9 @@ HttpClient = {}
 
 ---@class HttpQueryOpts Options for get and delete methods (no data/request body)
 ---@field Url string
----@field Headers table<string, string>? 
----@field User string? 
----@field Password string? 
+---@field Headers table<string, string>?
+---@field User string?
+---@field Password string?
 ---@field Auth HttpAuthOpts? default 'any'
 ---@field Timeout number?
 ---@field EventHandler HttpEventHandler<HttpQueryOpts>
@@ -122,6 +296,1622 @@ HttpClient = {}
 ---@alias HttpEventHandler<T> fun(table: T, code: integer, data: string?, error: string?, headers: table<string, string>)
 ---@alias HttpAuthOpts 'any' | 'basic' | 'digest'
 ---@alias HttpUploadMethod 'POST' | 'PUT' | 'PATCH'
+
+--------------------------------------------------
+--- ## JSON
+--- Use the JSON module to encode and decode Lua tables to and from JSON strings.
+--- > Note: For faster performance, and to avoid raising execution count errors with large amounts of data, use RapidJSON instead.
+---
+--- To use the JSON module, add the following line to your script: `require("json")`
+---@class json
+---Returns the Lua object JSON encoded into a string.
+---@field encode fun(lua_object: any): string
+---Decodes the JSON encoded data structure, and returns a Lua object with the appropriate data.
+---@field decode fun(json_string: string): unknown
+---Returns a unique value that will be encoded as a null in a JSON encoding.
+---See [use case](https://help.qsys.com/Index.htm#Control_Scripting/Using_Lua_in_Q-Sys/JSON.htm?TocPath=Q-SYS%2520Designer%2520Software%257CControl%2520Scripting%257CQ-SYS%2520Extensions%2520to%2520Lua%257C_____11)
+---@field null fun(): jsonNull
+json = {}
+
+---@class jsonNull
+---@field private _jsonNullBrand true
+
+--------------------------------------------------
+--- ## Log
+--- Use the Log object to write messages and errors to the Q-SYS Core processor's system log file.
+---@class Log
+---Write a log message to the Core's log file.
+---@field Message fun(msg: string)
+---Write an error message to the Core's log file.
+---@field Error fun(err: string)
+Log = {}
+
+--------------------------------------------------
+--- ## Lua bitstring
+--- Bitstring is useful for network protocol programming and for manipulation of bit based file formats. It provides conversion of strings to binary and hexadecimal formats.
+---
+--- To use the bitstring module, add the following line to your script: `require("bitsring")`
+---
+--- ### Substring Parameters
+--- Substring parameters allow you to handle different parts of the same string parameter in consecutive invocations, thus making most parsing tasks more efficient.
+--- Substring parameters specify substring that starts at start and ends at end inclusively. Parameters may be negative. 1, -1 specify the whole string.
+--- Substring parameters behave similarly to `string.Fsub` parameters; however, it is illegal for start or end to be out of bounds.
+---
+--- ### Format Specification
+--- The format string passed to pack / unpack function consists of elements separated by a coma and optional white space. Each element specifies a value that is packed or unpacked, its size, type, and endianess.
+--- These element parts are delimited by ':'. Examples of this would include:
+---
+--- ```
+--- format            ::= element | element-list
+--- element           ::= size ':' type ':' [endianess]
+--- size              ::= number | all | rest
+--- type              ::= int | bin | float
+--- endianess         ::= big | little
+--- element-list      ::= element element-delimiter element-list [ element-delimiter ]
+--- element-delimiter ::= [' ' | '\t' | '\n' ] ',' [' ' | '\t' | '\n' ]
+--- ```
+---
+---@class bitstring
+---Pack one or more elements as specified by format or by bitmatch into regular Lua string.
+---
+---Returns a regular Lua string, or nil in case of error.
+---@field pack fun(format: string, ...: any): string?
+---Unpack one or more elements as specified by format or by bitmatch and return them as multiple values. Substring of `s` may be specified by start and end parameters.
+---
+---`format` is a String representing how the data is to be unpacked. The string contains one or more elements.
+---Each element is made of two parts and a number representing the number of bits then a variable type.
+---Value options are int, bin or float. You can also optionally specify the endianness of the data with big or little. For example 3:int will take three bits as an integer,
+---8:int:little would be 8 bits converted to an integer with little endianness.
+---@field unpack fun(format: string, bitstring: string): ...
+---Compiles format into bitmatch object. Returns nil in case of error.
+---@field compile fun(format: string): BitMatch?
+---Dump string into multi line “offset – binary digits - text” similar to xxd -b output. Useful for visually validating UTF-8 input.
+---> Note: Lines are separated by `\n`.
+---Returns `nil` in case of error.
+---@field bindump fun(s: string, start: integer?, end: integer?): string?
+---Dumps string into multi line, similar to xxd output.
+---Returns `nil` in case of error.
+---@field hexdump fun(s: string, start: integer?, end: integer?): string?
+---Dumps string into single line binary digit stream.
+---Returns `nil` in case of error.
+---@field binstream fun(s: string, start: integer?, end: integer?): string?
+---Dumps string into single line hexadecimal digit stream.
+---Returns `nil` in case of error.
+---@field hexstream fun(s: string, start: integer?, end: integer?): string?
+---Convert binary stream of bytes to regular Lua string.
+---Returns `nil` in case of error.
+---@field frombinstream fun(s: string, start: integer?, end: integer?): string?
+---Convert hexadecimal stream of bytes to regular Lua string.
+---Returns `nil` in case of error.
+---@field fromhexstream fun(s: string, start: integer?, end: integer?): string?
+bitstring = {}
+
+---@alias BitMatch unknown
+
+--------------------------------------------------
+--- ## LuaDate
+--- > Note: `LuaDate` is external to Q-SYS, and not fully documented on the Q-SYS site. See the [module's own documentation](https://tieske.github.io/date/) for more.
+---
+--- LuaDate is a Lua module for date and time calculation and retrieval using the Gregorian Date system. LuaDate allows you to take advantage of the following features:
+--- - Date and Time string parsing
+--- - Time addition and substraction
+--- - Time span calculation
+--- - Local time support
+--- - Formats Date and Time like `strftime`
+---
+--- ### Usage
+--- To use LuaDate, add the following line to your script:
+--- ```lua
+--- ---@type LuaDate <- include this for type annotations
+--- local date = require "date"
+--- ```
+---
+--- ### Metamethod
+--- In addition to the discoverable methods, the object returned from `require "date"` is also **callable** with a number of different parameters:
+--- ```lua
+--- local date = require "date"
+--- a = date(2006, 8, 13)                           assert(a == date("Sun Aug 13 2006"))
+--- b = date("Jun 13 1999")                         assert(b == date(1999, 6, 13))
+--- c = date(1234483200)                            assert(c == date("Feb 13 2009"))
+--- d = date({year=2009, month=11, day=13, min=6})  assert(d == date("Nov 13 2009 00:06:00"))
+--- e = date()                                      assert(e)
+--- ```
+--- Read about these arguments in [LuaDate's documentation](https://tieske.github.io/date/).
+---
+--- ### Limitations
+--- - This module does not recognize leap seconds.
+--- - It assumes that a day as exactly 24*60*60 seconds.
+--- - The Lua number must be a double C data type.
+--- - This module supports dates that are greater than `Mon Jan 01 1000000 BCE 00:00:00` and less than `Mon Jan 01 1000001 00:00:00`.
+---
+--- ### Local Time Support
+--- This module supports local time. Local Time is: `Local=UTC + bias`
+---
+--- The bias is time zone offset plus the daylight savings if in effect. The bias is retrieved using the Lua function `os.date` and `os.time`.
+---
+--- It assumes that the Lua function `os.time` returns the number of seconds since the start time (called "epoch").
+---
+--- If the time value is outside the allowable range of times, usually `Jan 01 1970 00:00:00` to `Jan 19 2038 03:14:07`, the bias will be retrieved using the equivalent year inside the allowable range.
+--- > Note: Two years are considered equivalent if they have the same leap year and starting weekday.
+---
+--- The function that needs local time support are `date(true)` to get the current UTC time; `date(false)` to get the current local time; `date(num_time)`, `dateObj:getbias()`, `dateObject:fmt(str)` when str has a `%Z` or `%z`.
+---
+--- ### Parsable Date Value
+--- Parsable date value is a lua value that can be converted to a `dateObject`. This value must be `num_time`, or `tbl_date`, or `str_date` or `bool_now` argument described in the date `LuaDate` method.
+---
+--- ### Parsable Month Value
+--- If a function needs a month value it must be a string or a number. If the value is a string, it must be the name of the month full or abbreviated. If the value is a number, that number must be 1-12 (January-December).
+---
+--- An abbreviated month is the first three letters of the month's full name. "May" remains `May`, "September" becomes `Sep`, etc.
+---
+--- If the value does not represent a month, that is equivalent to passing a nil value.
+---@class LuaDate: __p_LuaDateProto
+---Subtract the date and time value of two `dateObject` and returns the resulting `dateObject`. Returns nil on failure.
+---@field diff fun(var_date1: LuaDateObject, var_date2: LuaDateObject): LuaDateObject?
+---Returns dateObject whose date and time value is the Operating System epoch.
+---@field epoch fun(var_date1: LuaDateObject, var_date2: LuaDateObject): LuaDateObject?
+---@field isleapyear fun(var_year: number | LuaDateObject): boolean
+---@overload fun(self: LuaDate): LuaDateObject
+---@overload fun(self: LuaDate, num_time: number): LuaDateObject
+---@overload fun(self: LuaDate, tbl_date: LuaDateTableDate): LuaDateObject
+---@overload fun(self: LuaDate, str_date: string): LuaDateObject
+---@overload fun(self: LuaDate, bool_now: boolean): LuaDateObject
+---@overload fun(self: LuaDate, int_year: integer, var_month: integer, int_day: integer, num_hour: number?, num_min: number?, num_sec: number?, int_ticks: integer?): LuaDateObject?
+
+---@class __p_LuaDateProto
+---@field private __p_LuaDateProtoBrand true
+
+---Either a LuaDate `dateObject` ([described here](https://tieske.github.io/date/#dateObject)), or a [parsable date value](https://tieske.github.io/date/#ParsableDateValue).
+---@alias LuaDateObject DateObject | ParsableDateValue
+
+---See the [LuaDate documentation](https://tieske.github.io/date/) for a full list of methods.
+---@class DateObject
+---@field private _dateObjectBrand true
+
+---@class ParsableDateValue
+---@field private _parsableDateValueBrand true
+
+--- Required table value. Time (hour, min, sec, or msec) must be supplied if date (year, month, and day) is not given, vice versa.
+---@alias LuaDateTableDate LuaDateTableYear | LuaDateTableTime
+
+---@class LuaDateTableTime
+---@field year? integer
+---@field month? integer
+---@field day? integer
+---@field hour integer
+---@field min integer
+---@field sec integer
+
+---@class LuaDateTableYear
+---@field year integer
+---@field month integer
+---@field day integer
+---@field hour? integer
+---@field min? integer
+---@field sec? integer
+
+--------------------------------------------------
+--- ## Usb
+--- This Lua library deals with individual USB Devices. This is like TCP sockets that are part of a TcpSocketServer.
+---@class Usb
+---`device_node_path` must begin with `/dev/input/event` (for HID devices) or `/dev/tty` (for serial-over-USB devices).
+---@field New fun(device_node_path: string): UsbDevice
+Usb = {}
+
+---@class UsbDevice
+---A look-up table for USB Event Types.
+---
+---See the [Linux kernel documentation](https://www.kernel.org/doc/Documentation/input/event-codes.txt) for code explanations.
+---@field Type UsbDeviceType
+--- A look-up table for Sync Event codes.
+---@field Sync UsbSyncEvent
+--- A look-up table for Relative Event codes.
+---@field Relative UsbRelativeEvent
+--- A look-up table for Absolute Event codes.
+---@field Absolute UsbAbsoluteEvent
+--- A look-up table for Switch Event codes.
+---@field Switch UsbSwitchEvent
+--- A look-up table for Misc Event codes.
+---@field Misc UsbMiscEvent
+--- A look-up table for Led Event codes.
+---@field Led UsbLedEvent
+--- A look-up table for Repeat Event codes.
+---@field Repeat UsbRepeatEvent
+--- A look-up table for Sound Event codes.
+---@field Sound UsbSoundEvent
+--- A look-up table for FF Event codes.
+---@field FF UsbFFEvent
+--- A look-up table for key codes.
+---@field Key UsbKeyCode
+---A lookup table for button codes.
+---@field Button UsbButtonCode
+
+---@alias UsbDeviceType {
+--- SYN: 0,
+--- KEY: 1,
+--- REL: 2,
+--- ABS: 3,
+--- MSC: 4,
+--- LED: 17,
+--- SND: 18,
+--- REP: 20,
+--- FF: 21,
+--- PWR: 22,
+--- FF_STATUS: 23,
+--- }
+
+---@alias UsbSyncEvent {
+--- REPORT: 0,
+--- CONFIG: 1,
+--- MT_REPORT: 2,
+--- DROPPED: 3,
+---}
+
+---@alias UsbRelativeEvent {
+--- X: 0,
+--- Y: 1,
+--- Z: 2,
+--- RX: 3,
+--- RY: 4,
+--- RZ: 5,
+--- HWHEEL: 6,
+--- DIAL: 7,
+--- WHEEL: 8,
+--- MISC: 9,
+---}
+
+---@alias UsbAbsoluteEvent {
+--- X: 0,
+--- Y: 1,
+--- Z: 2,
+--- RX: 3,
+--- RY: 4,
+--- RZ: 5,
+--- THROTTLE: 6,
+--- RUDDER: 7,
+--- WHEEL: 8,
+--- GAS: 9,
+--- BRAKE: 10,
+--- HAT0X: 16,
+--- HAT0Y: 17,
+--- HAT1X: 18,
+--- HAT1Y: 19,
+--- HAT2X: 20,
+--- HAT2Y: 21,
+--- HAT3X: 22,
+--- HAT3Y: 23,
+--- PRESSURE: 24,
+--- DISTANCE: 25,
+--- TILT_X: 26,
+--- TILT_Y: 27,
+--- TOOL_WIDTH: 28,
+--- VOLUME: 32,
+--- MISC: 40,
+--- MT_SLOT: 47,
+--- MT_TOUCH_MAJOR: 48,
+--- MT_TOUCH_MINOR: 49,
+--- MT_WIDTH_MAJOR: 50,
+--- MT_WIDTH_MINOR: 51,
+--- MT_ORIENTATION: 52,
+--- MT_POSITION_X: 53,
+--- MT_POSITION_Y: 54,
+--- MT_TOOL_TYPE: 55,
+--- MT_BLOB_ID: 56,
+--- MT_TRACKING_ID: 57,
+--- MT_PRESSURE: 58,
+--- MT_DISTANCE: 59,
+--- MT_TOOL_X: 60,
+--- MT_TOOL_Y: 61,
+---}
+
+---@alias UsbSwitchEvent {
+--- LID: 0,
+--- TABLET_MODE: 1,
+--- HEADPHONE_INSERT: 2,
+--- RFKILL_ALL: 3,
+--- RADIO: 3,
+--- MICROPHONE_INSERT: 4,
+--- DOCK: 5,
+--- LINEOUT_INSERT: 6,
+--- JACK_PHYSICAL_INSERT: 7,
+--- VIDEOOUT_INSERT: 8,
+--- CAMERA_LENS_COVER: 9,
+--- KEYPAD_SLIDE: 10,
+--- FRONT_PROXIMITY: 11,
+--- ROTATE_LOCK: 12,
+--- LINEIN_INSERT: 13,
+---}
+
+---@alias UsbMiscEvent {
+--- SERIAL: 0,
+--- PULSELED: 1,
+--- GESTURE: 2,
+--- RAW: 3,
+--- SCAN: 4,
+--- TIMESTAMP: 5,
+---}
+
+---@alias UsbLedEvent {
+--- NUML: 0,
+--- CAPSL: 1,
+--- SCROLLL: 2,
+--- COMPOSE: 3,
+--- KANA: 4,
+--- SLEEP: 5,
+--- SUSPEND: 6,
+--- MUTE: 7,
+--- MISC: 8,
+--- MAIL: 9,
+--- CHARGING: 10,
+---}
+
+---@alias UsbRepeatEvent {
+--- DELAY: 0,
+--- PERIOD: 1,
+---}
+
+---@alias UsbSoundEvent {
+--- CLICK: 0,
+--- BELL: 1,
+--- TONE: 2,
+---}
+
+---@alias UsbFFEvent {
+--- STATUS_STOPPED: 0,
+--- STATUS_PLAYING: 1,
+---}
+
+---@alias UsbKeyCode {
+---    RESERVED: 0,
+---    ESC: 1,
+---    ["1"]: 2,
+---    ["2"]: 3,
+---    ["3"]: 4,
+---    ["4"]: 5,
+---    ["5"]: 6,
+---    ["6"]: 7,
+---    ["7"]: 8,
+---    ["8"]: 9,
+---    ["9"]: 10,
+---    ["0"]: 11,
+---    MINUS: 12,
+---    EQUAL: 13,
+---    BACKSPACE: 14,
+---    TAB: 15,
+---    Q: 16,
+---    W: 17,
+---    E: 18,
+---    R: 19,
+---    T: 20,
+---    Y: 21,
+---    U: 22,
+---    I: 23,
+---    O: 24,
+---    P: 25,
+---    LEFTBRACE: 26,
+---    RIGHTBRACE: 27,
+---    ENTER: 28,
+---    LEFTCTRL: 29,
+---    A: 30,
+---    S: 31,
+---    D: 32,
+---    F: 33,
+---    G: 34,
+---    H: 35,
+---    J: 36,
+---    K: 37,
+---    L: 38,
+---    SEMICOLON: 39,
+---    APOSTROPHE: 40,
+---    GRAVE: 41,
+---    LEFTSHIFT: 42,
+---    BACKSLASH: 43,
+---    Z: 44,
+---    X: 45,
+---    C: 46,
+---    V: 47,
+---    B: 48,
+---    N: 49,
+---    M: 50,
+---    COMMA: 51,
+---    DOT: 52,
+---    SLASH: 53,
+---    RIGHTSHIFT: 54,
+---    KPASTERISK: 55,
+---    LEFTALT: 56,
+---    SPACE: 57,
+---    CAPSLOCK: 58,
+---    F1: 59,
+---    F2: 60,
+---    F3: 61,
+---    F4: 62,
+---    F5: 63,
+---    F6: 64,
+---    F7: 65,
+---    F8: 66,
+---    F9: 67,
+---    F10: 68,
+---    NUMLOCK: 69,
+---    SCROLLLOCK: 70,
+---    KP7: 71,
+---    KP8: 72,
+---    KP9: 73,
+---    KPMINUS: 74,
+---    KP4: 75,
+---    KP5: 76,
+---    KP6: 77,
+---    KPPLUS: 78,
+---    KP1: 79,
+---    KP2: 80,
+---    KP3: 81,
+---    KP0: 82,
+---    KPDOT: 83,
+---    ZENKAKUHANKAKU: 85,
+---    ["102ND"]: 86,
+---    F11: 87,
+---    F12: 88,
+---    RO: 89,
+---    KATAKANA: 90,
+---    HIRAGANA: 91,
+---    HENKAN: 92,
+---    KATAKANAHIRAGANA: 93,
+---    MUHENKAN: 94,
+---    KPJPCOMMA: 95,
+---    KPENTER: 96,
+---    RIGHTCTRL: 97,
+---    KPSLASH: 98,
+---    SYSRQ: 99,
+---    RIGHTALT: 100,
+---    LINEFEED: 101,
+---    HOME: 102,
+---    UP: 103,
+---    PAGEUP: 104,
+---    LEFT: 105,
+---    RIGHT: 106,
+---    END: 107,
+---    DOWN: 108,
+---    PAGEDOWN: 109,
+---    INSERT: 110,
+---    DELETE: 111,
+---    MACRO: 112,
+---    MUTE: 113,
+---    VOLUMEDOWN: 114,
+---    VOLUMEUP: 115,
+---    POWER: 116,
+---    KPEQUAL: 117,
+---    KPPLUSMINUS: 118,
+---    PAUSE: 119,
+---    SCALE: 120,
+---    KPCOMMA: 121,
+---    HANGUEL: 122,
+---    HANGEUL: 122,
+---    HANJA: 123,
+---    YEN: 124,
+---    LEFTMETA: 125,
+---    RIGHTMETA: 126,
+---    COMPOSE: 127,
+---    STOP: 128,
+---    AGAIN: 129,
+---    PROPS: 130,
+---    UNDO: 131,
+---    FRONT: 132,
+---    COPY: 133,
+---    OPEN: 134,
+---    PASTE: 135,
+---    FIND: 136,
+---    CUT: 137,
+---    HELP: 138,
+---    MENU: 139,
+---    CALC: 140,
+---    SETUP: 141,
+---    SLEEP: 142,
+---    WAKEUP: 143,
+---    FILE: 144,
+---    SENDFILE: 145,
+---    DELETEFILE: 146,
+---    XFER: 147,
+---    PROG1: 148,
+---    PROG2: 149,
+---    WWW: 150,
+---    MSDOS: 151,
+---    SCREENLOCK: 152,
+---    COFFEE: 152,
+---    DIRECTION: 153,
+---    CYCLEWINDOWS: 154,
+---    MAIL: 155,
+---    BOOKMARKS: 156,
+---    COMPUTER: 157,
+---    BACK: 158,
+---    FORWARD: 159,
+---    CLOSECD: 160,
+---    EJECTCD: 161,
+---    EJECTCLOSECD: 162,
+---    NEXTSONG: 163,
+---    PLAYPAUSE: 164,
+---    PREVIOUSSONG: 165,
+---    STOPCD: 166,
+---    RECORD: 167,
+---    REWIND: 168,
+---    PHONE: 169,
+---    ISO: 170,
+---    CONFIG: 171,
+---    HOMEPAGE: 172,
+---    REFRESH: 173,
+---    EXIT: 174,
+---    MOVE: 175,
+---    EDIT: 176,
+---    SCROLLUP: 177,
+---    SCROLLDOWN: 178,
+---    KPLEFTPAREN: 179,
+---    KPRIGHTPAREN: 180,
+---    NEW: 181,
+---    REDO: 182,
+---    F13: 183,
+---    F14: 184,
+---    F15: 185,
+---    F16: 186,
+---    F17: 187,
+---    F18: 188,
+---    F19: 189,
+---    F20: 190,
+---    F21: 191,
+---    F22: 192,
+---    F23: 193,
+---    F24: 194,
+---    PLAYCD: 200,
+---    PAUSECD: 201,
+---    PROG3: 202,
+---    PROG4: 203,
+---    DASHBOARD: 204,
+---    SUSPEND: 205,
+---    CLOSE: 206,
+---    PLAY: 207,
+---    FASTFORWARD: 208,
+---    BASSBOOST: 209,
+---    PRINT: 210,
+---    HP: 211,
+---    CAMERA: 212,
+---    SOUND: 213,
+---    QUESTION: 214,
+---    EMAIL: 215,
+---    CHAT: 216,
+---    SEARCH: 217,
+---    CONNECT: 218,
+---    FINANCE: 219,
+---    SPORT: 220,
+---    SHOP: 221,
+---    ALTERASE: 222,
+---    CANCEL: 223,
+---    BRIGHTNESSDOWN: 224,
+---    BRIGHTNESSUP: 225,
+---    MEDIA: 226,
+---    SWITCHVIDEOMODE: 227,
+---    KBDILLUMTOGGLE: 228,
+---    KBDILLUMDOWN: 229,
+---    KBDILLUMUP: 230,
+---    SEND: 231,
+---    REPLY: 232,
+---    FORWARDMAIL: 233,
+---    SAVE: 234,
+---    DOCUMENTS: 235,
+---    BATTERY: 236,
+---    BLUETOOTH: 237,
+---    WLAN: 238,
+---    UWB: 239,
+---    UNKNOWN: 240,
+---    VIDEO_NEXT: 241,
+---    VIDEO_PREV: 242,
+---    BRIGHTNESS_CYCLE: 243,
+---    BRIGHTNESS_ZERO: 244,
+---    DISPLAY_OFF: 245,
+---    WIMAX: 246,
+---    RFKILL: 247,
+---    MICMUTE: 248,
+---    OK: 352,
+---    SELECT: 353,
+---    GOTO: 354,
+---    CLEAR: 355,
+---    POWER2: 356,
+---    OPTION: 357,
+---    INFO: 358,
+---    TIME: 359,
+---    VENDOR: 360,
+---    ARCHIVE: 361,
+---    PROGRAM: 362,
+---    CHANNEL: 363,
+---    FAVORITES: 364,
+---    EPG: 365,
+---    PVR: 366,
+---    MHP: 367,
+---    LANGUAGE: 368,
+---    TITLE: 369,
+---    SUBTITLE: 370,
+---    ANGLE: 371,
+---    ZOOM: 372,
+---    MODE: 373,
+---    KEYBOARD: 374,
+---    SCREEN: 375,
+---    PC: 376,
+---    TV: 377,
+---    TV2: 378,
+---    VCR: 379,
+---    VCR2: 380,
+---    SAT: 381,
+---    SAT2: 382,
+---    CD: 383,
+---    TAPE: 384,
+---    RADIO: 385,
+---    TUNER: 386,
+---    PLAYER: 387,
+---    TEXT: 388,
+---    DVD: 389,
+---    AUX: 390,
+---    MP3: 391,
+---    AUDIO: 392,
+---    VIDEO: 393,
+---    DIRECTORY: 394,
+---    LIST: 395,
+---    MEMO: 396,
+---    CALENDAR: 397,
+---    RED: 398,
+---    GREEN: 399,
+---    YELLOW: 400,
+---    BLUE: 401,
+---    CHANNELUP: 402,
+---    CHANNELDOWN: 403,
+---    FIRST: 404,
+---    LAST: 405,
+---    AB: 406,
+---    NEXT: 407,
+---    RESTART: 408,
+---    SLOW: 409,
+---    SHUFFLE: 410,
+---    BREAK: 411,
+---    PREVIOUS: 412,
+---    DIGITS: 413,
+---    TEEN: 414,
+---    TWEN: 415,
+---    VIDEOPHONE: 416,
+---    GAMES: 417,
+---    ZOOMIN: 418,
+---    ZOOMOUT: 419,
+---    ZOOMRESET: 420,
+---    WORDPROCESSOR: 421,
+---    EDITOR: 422,
+---    SPREADSHEET: 423,
+---    GRAPHICSEDITOR: 424,
+---    PRESENTATION: 425,
+---    DATABASE: 426,
+---    NEWS: 427,
+---    VOICEMAIL: 428,
+---    ADDRESSBOOK: 429,
+---    MESSENGER: 430,
+---    DISPLAYTOGGLE: 431,
+---    SPELLCHECK: 432,
+---    LOGOFF: 433,
+---    DOLLAR: 434,
+---    EURO: 435,
+---    FRAMEBACK: 436,
+---    FRAMEFORWARD: 437,
+---    CONTEXT_MENU: 438,
+---    MEDIA_REPEAT: 439,
+---    ["10CHANNELSUP"]: 440,
+---    ["10CHANNELSDOWN"]: 441,
+---    IMAGES: 442,
+---    DEL_EOL: 448,
+---    DEL_EOS: 449,
+---    INS_LINE: 450,
+---    DEL_LINE: 451,
+---    FN: 464,
+---    FN_ESC: 465,
+---    FN_F1: 466,
+---    FN_F2: 467,
+---    FN_F3: 468,
+---    FN_F4: 469,
+---    FN_F5: 470,
+---    FN_F6: 471,
+---    FN_F7: 472,
+---    FN_F8: 473,
+---    FN_F9: 474,
+---    FN_F10: 475,
+---    FN_F11: 476,
+---    FN_F12: 477,
+---    FN_1: 478,
+---    FN_2: 479,
+---    FN_D: 480,
+---    FN_E: 481,
+---    FN_F: 482,
+---    FN_S: 483,
+---    FN_B: 484,
+---    BRL_DOT1: 497,
+---    BRL_DOT2: 498,
+---    BRL_DOT3: 499,
+---    BRL_DOT4: 500,
+---    BRL_DOT5: 501,
+---    BRL_DOT6: 502,
+---    BRL_DOT7: 503,
+---    BRL_DOT8: 504,
+---    BRL_DOT9: 505,
+---    BRL_DOT10: 506,
+---    NUMERIC_0: 512,
+---    NUMERIC_1: 513,
+---    NUMERIC_2: 514,
+---    NUMERIC_3: 515,
+---    NUMERIC_4: 516,
+---    NUMERIC_5: 517,
+---    NUMERIC_6: 518,
+---    NUMERIC_7: 519,
+---    NUMERIC_8: 520,
+---    NUMERIC_9: 521,
+---    NUMERIC_STAR: 522,
+---    NUMERIC_POUND: 523,
+---    CAMERA_FOCUS: 528,
+---    WPS_BUTTON: 529,
+---    TOUCHPAD_TOGGLE: 530,
+---    TOUCHPAD_ON: 531,
+---    TOUCHPAD_OFF: 532,
+---    CAMERA_ZOOMIN: 533,
+---    CAMERA_ZOOMOUT: 534,
+---    CAMERA_UP: 535,
+---    CAMERA_DOWN: 536,
+---    CAMERA_LEFT: 537,
+---    CAMERA_RIGHT: 538,
+---}
+
+---@alias UsbButtonCode {
+--- ["0"]: 256,
+--- MISC: 256,
+--- ["1"]: 257,
+--- ["2"]: 258,
+--- ["3"]: 259,
+--- ["4"]: 260,
+--- ["5"]: 261,
+--- ["6"]: 262,
+--- ["7"]: 263,
+--- ["8"]: 264,
+--- ["9"]: 265,
+--- MOUSE: 272,
+--- LEFT: 272,
+--- RIGHT: 273,
+--- MIDDLE: 274,
+--- SIDE: 275,
+--- EXTRA: 276,
+--- FORWARD: 277,
+--- BACK: 278,
+--- TASK: 279,
+--- JOYSTICK: 288,
+--- TRIGGER: 288,
+--- THUMB: 289,
+--- THUMB2: 290,
+--- TOP: 291,
+--- TOP2: 292,
+--- PINKIE: 293,
+--- BASE: 294,
+--- BASE2: 295,
+--- BASE3: 296,
+--- BASE4: 297,
+--- BASE5: 298,
+--- BASE6: 299,
+--- DEAD: 303,
+--- A: 304,
+--- GAMEPAD: 304,
+--- B: 305,
+--- C: 306,
+--- X: 307,
+--- Y: 308,
+--- Z: 309,
+--- TL: 310,
+--- TR: 311,
+--- TL2: 312,
+--- TR2: 313,
+--- SELECT: 314,
+--- START: 315,
+--- MODE: 316,
+--- THUMBL: 317,
+--- THUMBR: 318,
+--- DIGI: 320,
+--- TOOL_PEN: 320,
+--- TOOL_RUBBER: 321,
+--- TOOL_BRUSH: 322,
+--- TOOL_PENCIL: 323,
+--- TOOL_AIRBRUSH: 324,
+--- TOOL_FINGER: 325,
+--- TOOL_MOUSE: 326,
+--- TOOL_LENS: 327,
+--- TOOL_QUINTTAP: 328,
+--- TOUCH: 330,
+--- STYLUS: 331,
+--- STYLUS2: 332,
+--- TOOL_DOUBLETAP: 333,
+--- TOOL_TRIPLETAP: 334,
+--- TOOL_QUADTAP: 335,
+--- GEAR_DOWN: 336,
+--- WHEEL: 336,
+--- GEAR_UP: 337,
+--- TRIGGER_HAPPY: 704,
+--- TRIGGER_HAPPY1: 704,
+--- TRIGGER_HAPPY2: 705,
+--- TRIGGER_HAPPY3: 706,
+--- TRIGGER_HAPPY4: 707,
+--- TRIGGER_HAPPY5: 708,
+--- TRIGGER_HAPPY6: 709,
+--- TRIGGER_HAPPY7: 710,
+--- TRIGGER_HAPPY8: 711,
+--- TRIGGER_HAPPY9: 712,
+--- TRIGGER_HAPPY10: 713,
+--- TRIGGER_HAPPY11: 714,
+--- TRIGGER_HAPPY12: 715,
+--- TRIGGER_HAPPY13: 716,
+--- TRIGGER_HAPPY14: 717,
+--- TRIGGER_HAPPY15: 718,
+--- TRIGGER_HAPPY16: 719,
+--- TRIGGER_HAPPY17: 720,
+--- TRIGGER_HAPPY18: 721,
+--- TRIGGER_HAPPY19: 722,
+--- TRIGGER_HAPPY20: 723,
+--- TRIGGER_HAPPY21: 724,
+--- TRIGGER_HAPPY22: 725,
+--- TRIGGER_HAPPY23: 726,
+--- TRIGGER_HAPPY24: 727,
+--- TRIGGER_HAPPY25: 728,
+--- TRIGGER_HAPPY26: 729,
+--- TRIGGER_HAPPY27: 730,
+--- TRIGGER_HAPPY28: 731,
+--- TRIGGER_HAPPY29: 732,
+--- TRIGGER_HAPPY30: 733,
+--- TRIGGER_HAPPY31: 734,
+--- TRIGGER_HAPPY32: 735,
+--- TRIGGER_HAPPY33: 736,
+--- TRIGGER_HAPPY34: 737,
+--- TRIGGER_HAPPY35: 738,
+--- TRIGGER_HAPPY36: 739,
+--- TRIGGER_HAPPY37: 740,
+--- TRIGGER_HAPPY38: 741,
+--- TRIGGER_HAPPY39: 742,
+--- TRIGGER_HAPPY40: 743,
+---}
+
+--------------------------------------------------
+--- ## UsbMonitor
+--- > Editor's note: This module is very sparsely documented. Verify your findings.
+--- The UsbMonitor library monitors USB HID device connections and disconnections on the Core.
+---@class UsbMonitor
+---This will instantiate a new instance.
+---@field New fun(evt: string): UsbMonitorInstance
+UsbMonitor = {}
+
+---@class UsbMonitorInstance
+---This function is called when a USB Peripheral is added or removed from the core.
+---@field EventHandler fun(device: DeviceJsonPayload)
+
+---This is a json payload that needs to be encoded into a Lua object, using a module such as [rapidjson](https://github.com/xpol/lua-rapidjson).
+---@alias DeviceJsonPayload string
+
+--------------------------------------------------
+--- ## LuaXML (Soft Deprecated)
+--- > **Warning**: This is a deprecated external module. It hasn't received updates since 2013, and the public repository was archived in 2020.
+--- > -Editor
+---
+--- Using the LuaXML module provides a very simple and natural mapping between the XML data format and Lua tables.
+--- Allowing you to parse XML data just using Lua's normal table access and iteration methods.
+--- This may be useful in cases when talking to 3rd party devices or services that use XML formatting for their data.
+---
+--- ### Usage
+--- To use LuaXML, add the following line to your script:
+--- ```lua
+--- ---@type LuaXML <-- include for type definitions
+--- LuaXML = require "LuaXML"
+--- ```
+---
+---@class LuaXML
+--- Creates a new LuaXML object.
+---
+--- `arg`: (Optional) A table to be converted to a LuaXML object, or the tag of the new LuaXML object.
+---@field new fun(arg?: string | table): LuaXMLObject
+--- Appends a new subordinate LuaXML object to an existing one, optionally sets tag.
+---
+--- ### Arguments
+--- - `var`: The parent LuaXML object.
+--- - `tag`: (Optional) The tag of the appended LuaXML object.
+---
+--- Returns appended LuaXML object. Returns `nil` in case of error.
+---@field append fun(var: LuaXMLObject, tag?: string): LuaXMLObject?
+--- Iterate subelements (“XML children”) as key – value pairs.
+---
+--- Errors if passed value is not convertable to a string.
+---@field children fun(var: LuaXMLObject, tag?: string, key?: string, value?: string, maxdepth?: integer | true): LuaXMLIterator?
+--- Converts a string from XML encoding.
+---
+--- Errors if passed value is not convertable to a string.
+---@field decode fun(str): string?
+--- Converts a string to XML encoding.
+---
+--- Errors if passed value is not convertable to a string.
+---@field encode fun(str): string?
+--- Iterates a LuaXML object, invoking a callback function for all matching (sub)elements.
+--- ### Arguments
+--- - `var`: The table (LuaXML object) to iterate
+--- - `cb`: Callback function. callback(var, depth) will be called for each matching element. The function may return false to request a stop; if its result is any other value (including nil), the iteration will continue.
+--- - `tag`: (Optional) XML tag to be matched.
+--- - `key`: (Optional) Attribute key to be matched.
+--- - `value`: (Optional) Attribute value to be matched.
+--- - `r`: (Optional boolean) Recursive operation. If true, also iterate over the subelements of var.
+--- - `max`: (Optional number) Maximum depth allowed.
+--- - `d`: (Optional number) Initial depth value, defaults to 0.
+---@field iterate fun(var: LuaXMLObject, cb: LuaXMLIterateCallback, tag?: string, key?: string, value?: string, r?: boolean, max?: integer, d?: integer): integer, boolean
+---Match XML entity against given (optional) criteria.
+--- ### Arguments
+--- - `var`: The variable to test, normally a Lua table or LuaXML object. (If var is not a table type, the test always fails).
+--- - `tag`: (Optional) If set, has to match the XML tag (i.e. must be equal to the tag(var, nil) result).
+--- - `key`: (Optional) If set, a corresponding attribute key needs to be present (exact name match).
+--- - `value`: (Optional) Arbitrary Lua value. If set, the attribute value for key has to match it.
+---
+--- Returns the `var` argument converted to a LuaXML object, equivalent to `xml.new(var)` if successful. Returns `nil` in case of error.
+---
+--- Errors if passed value is not convertable to a string.
+---@field match fun(var: LuaXMLObject, tag?: string, key?: string, value?: any): LuaXMLObject?
+---Loads XML data from a file and returns it as table.
+---@field load fun(filename: string): unknown
+---Saves a Lua var as XML file. Returns `nil` in case of error.
+---@field save fun(var: LuaXMLObject, filename: string): table?
+---Converts an XML string to a Lua table.
+---@field eval fun(xmlstring: string): table?
+---Sets or returns tag of a LuaXML object.
+---
+---Returns a LuaXML object and the current tag as a string.
+---@field tag fun(var: LuaXMLObject, tag?: string): LuaXMLObject, string
+---Converts any Lua var to an xml string.
+---
+---Returns an XML string if successful. Returns `nil` in case of error.
+---@field str fun(var: any, indent?: integer, tag?: string): string?
+---Recursively parses a Lua table for a substatement fitting to the provided tag and attribute.
+---
+---Returns the first (sub-)table that matches the search condition. Returns `nil` in case of errors.
+---@field find fun(var: table, tag?: string, attributeKey?: string, attributeValue?: string): table
+--- Registers a custom code for the conversion between non-standard characters and XML character entities.
+---
+--- ### Arguments
+--- - `decoded`: The character (sequence) to be used within Lua.
+--- - `encoded`: The character entity to be used in XML.
+--- > **Note**: By default, only the most basic entities are known to LuaXML (" & < > ')
+---@field registerCode fun(decoded: string, encoded: string)
+
+---@alias LuaXMLIterator fun(): string, string
+---Will be called for each matching element. The function may return `false` to request a stop;
+---if its result is any other value (inlcuding `nil`), the iteration will continue.
+---@alias LuaXMLIterateCallback fun(var: LuaXMLObject, depth: integer): any
+
+---@alias LuaXMLObject table
+
+--------------------------------------------------
+--- ## Mixer
+--- Mixer objects allow access to Mixer components that have been named in the design.
+--- To create a mixer object, call `Mixer.New( mixerName )`.
+---
+--- The mixer object uses a string specification to determine which inputs and outputs to apply changes to.
+--- The syntax supports either space or comma separated numbers, ranges of numbers or all (*). It supports negation of selection with the '!' operator.
+---
+--- | Name        | Description                           |
+--- |-------------|---------------------------------------|
+--- | `*`         | Everything                            |
+--- | `1 2 3`     | channels 1, 2, 3                      |
+--- | `1-6`       | channels 1 through 6                  |
+--- | `1-6 9`     | channels 1 through 6 and 9            |
+--- | `1-3 5-9`   | channels 1 through 3 and 5 through 9  |
+--- | `1-8 !3`    | channels 1 through 8 except 3         |
+--- | `* !3-5`    | everything but channels 3 through 5   |
+---
+---@class Mixer
+---@field New fun(name: string): MixerInstance
+Mixer = {}
+
+---@class MixerInstance
+---Gets specified cross point values
+---@field GetMixerCrossPoints fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec): MixerCrossPoints
+---Sets specified cross point gains with optional ramp time.
+---@field SetCrossPointGain fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec, gain: number, ramp?: number)
+---Sets specified cross point mutes with boolean
+---@field SetCrossPointMute fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec, mute: boolean)
+---Sets specified cross point solos with boolean
+---@field SetCrossPointSolo fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec, solo: boolean)
+---Sets specified cross point delay with optional ramp time
+---@field SetCrossPointDelay fun(self: MixerInstance, ins: MixerStringSpec, outs: MixerStringSpec, delay: number, ramp?: number)
+---Sets specified input gain with optional ramp time
+---@field SetInputGain fun(self: MixerInstance, ins: MixerStringSpec, gain: number, ramp?: number)
+---Sets specified input mutes
+---@field SetInputMute fun(self: MixerInstance, ins: MixerStringSpec, mute: boolean)
+---Sets specified input solos
+---@field SetInputSolo fun(self: MixerInstance, ins: MixerStringSpec, solo: boolean)
+---Sets specified output gain with optional ramp time
+---@field SetOutputGain fun(self: MixerInstance, outs: MixerStringSpec, gain: number, ramp?: number)
+---Sets specified output mutes
+---@field SetOutputMute fun(self: MixerInstance, outs: MixerStringSpec, mute: boolean)
+---Sets specified input cues enables
+---@field SetInputCueEnable fun(self: MixerInstance, ins: MixerStringSpec, cues: unknown, enable: boolean)
+---Sets specified input AFL enables
+---@field SetInputCueAfl fun(self: MixerInstance, ins: MixerStringSpec, afls: unknown, enable: boolean)
+---Sets specified cue gains with optional ramp time
+---@field SetCueGain fun(self: MixerInstance, cues: unknown, gain: number, ramp?: number)
+---Sets specified cue mutes
+---@field SetCueMute fun(self: MixerInstance, cues: unknown, mute: boolean)
+
+---@alias MixerStringSpec string
+
+---@class MixerCrossPoints
+---@field Input unknown
+---@field Output unknown
+---@field Gain unknown
+---@field Mute unknown
+---@field Delay unknown
+---@field Solo unknown
+
+--------------------------------------------------
+--- ## NamedControl
+--- The methods in NamedControl are used to read or set the values of Named Controls.
+---@class NamedControl
+---Sets control with specified Control name to specified string value. If Control name does not exist an error is raised.
+---@field SetString fun(ctl_name: string)
+---Returns string of control with specified Control name. If Control name does not exist an error is raised.
+---@field GetString fun(ctl_name: string): string
+---Sets control with specified Control name to specified position. The ramp time is optional, and is in seconds. If Control name does not exist an error is raised.
+---@field SetPosition fun(ctl_name: string, position: unknown, ramp?: number)
+---Returns position of control with specified Control name. If Control name does not exist an error is raised.
+---@field GetPosition fun(ctl_name: string): unknown
+---Sets control with specified Control name to specified value. The ramp time is optional, and is in seconds. If Control name does not exist an error is raised.
+---@field SetValue fun(ctl_name: string, value: number)
+---Returns value of control with specified Control name. If Control name does not exist an error is raised.
+---@field GetValue fun(ctl_name: string): number
+---Triggers control with specified Control name. If Control name does not exist an error is raised.
+---@field Trigger fun(ctl_name: string)
+NamedControl = {}
+
+--------------------------------------------------
+--- ## Network
+---
+--- Use the Network commands to return the full host name and IP address of a specified host, or obtain a table of network interface names and their IP addresses.
+---
+---@class Network
+---Return an object with the name (.name) and addresses (.addresses) of a specified host, where .addresses is a table of strings.
+---@field GetHostByName fun(host: string): string[]
+---Return a table of network interface names (.Interface) and the IP address (.Address), MAC address (.MACAddress), broadcast address (.BroadcastAddress), gateway (.Gateway), and netmask (.Netmask) for each.
+---@field Interfaces fun(): NetworkInterface[]
+Network = {}
+
+---@class NetworkInterface
+---@field Interface string
+---@field Address string
+---@field MAC string
+---@field Broadcast string
+---@field Gateway string
+---@field Netmask string
+
+--------------------------------------------------
+--- ## Notifications
+--- Use the following methods to subscribe to a notification, publish a notification with specified data, and unsubscribe from a notification. This allows scripts running within the same Core to communicate with each other using control wiring or Component.
+---@class Notifications
+---@field Subscribe fun(name: string, cb: fun(name: string, data: table | string)): NoteID
+---Publish a named notification with given data. The data can be either a Lua table or a string.
+--- > Note: You cannot call the Notifications.Publish() method inside a Notifications.Subscribe() callback. This will raise a Lua error.
+---@field Publish fun(name: string, data: table | string)
+---Unsubscribe from a notification with the specified noteid.
+---@field Unsubscribe fun(noteid: NoteID)
+Notifications = {}
+
+---@class NoteID
+---@field private __noteIdBrand true
+
+--------------------------------------------------
+--- ## Ping
+--- Use the Ping library in Lua to check whether a device is reachable on the network.
+--- > Note: The Lua Ping library requires that you run Q-SYS Designer as administrator ("Run as administrator" option in Windows) when emulating your design.
+--- > If you see a non-terminating "Socket failed to open" error message in the debug window, re-launch Designer as administrator.
+---@class Ping
+---@field New fun(target_host: string): PingInstance
+Ping = {}
+
+---@class PingInstance
+---Begin the ping session.
+---@field start fun(self: PingInstance, single_shot: boolean)
+---Stop the ping session.
+---@field stop fun(self: PingInstance)
+---Set the timeout for waiting for a ping response.
+---@field setTimeoutInterval fun(self: PingInstance, interval: number)
+---Set the interval for retrying after a ping request.
+---@field setPingInterval fun(self: PingInstance, interval: number)
+---Assign a Lua callback for successful ping events.
+---@field EventHandler fun(response: { ElapsedTime: integer, HostName: string })
+---Assign a Lua callback for unsuccessful ping events.
+---@field ErrorHandler fun(response: { Error: string, HostName: string })
+
+--------------------------------------------------
+--- ## QRCode
+--- Use the QRCode library to generate a QR code graphic that links to a specified URL.
+--- For example, you could generate a QR code for a UCI button that, when scanned with a smartphone,
+--- takes the user to a website that provides instructions for using a conference room.
+---@class QRCode
+--- Generate a QR code SVG graphic.
+--- ### Arguments
+--- - `url`: The URL string to encode.
+--- - `mode`: Optional error correction mode string. Replace with low, medium, quartile, or high. Defaults to "medium" if not passed.
+---     - low = Level L, up to 7% error correction.
+---     - medium = Level M, up to 15% error correction.
+---     - quartile = Level Q, up to 25% error correction.
+---     - high = Level H, up to 30% error correction.
+---@field GenerateSVG fun(url: string, mode?: 'low' | 'medium' | 'quartile' | 'high'): SVGData
+QRCode = {}
+
+---@class SVGData: string
+---@field private __p_QRCodeBrand true
+
+--------------------------------------------------
+--- ## RapidJson
+--- Use the RapidJSON module to quickly encode and decode large Lua tables to and from JSON documents (strings).
+--- This may be useful in cases where an API is expecting a JSON string (instead of tables),
+--- or if you want to convert a Lua table of values into a string that can then be saved in a control value.
+--- > Tip: RapidJSON is similar to the standard JSON module, but can handle large amounts of data without risk of raising execution count errors.
+--- > For this reason, it is recommended to use the RapidJSON module instead of the JSON module.
+--- ### Usage
+--- To use the RapidJSON module, add the following line to your script:
+--- ```lua
+--- ---@type RapidJson <- include for type inference
+--- rapidjson = require "rapidjson"
+--- ```
+---@class RapidJson
+---@field _NAME 'rapidjson'
+--- The current loaded rapidjson version. `"scm"` when not built with luarocks.
+---@field _VERSION string
+--- Encode a Lua table to JSON string. JSON object keys are sorted by this function.
+---
+--- This function does not support:
+--- - Q-SYS Controls
+--- - Serialport, TcpSocket, UdpSocket, Timer objects, etc.
+---
+--- Returns JSON string on success. Returns `nil` on failure, plus an error message as a second result.
+---@field encode fun(value: RapidJsonSerializable, opts: RapidJsonEncodeOpts): string?, string?
+--- Decode JSON to a Lua table.
+---
+--- Return table if JSON is an object or array.
+--- Return true, false, number and rapidjson.null respectively if JSON is a simple value.
+--- Return nil plus an error message as a second result when passed string is not a valid JSON.
+---@field decode fun(jsonstring: string): RapidJsonSerializable?, string?
+--- Load JSON into a Lua table.
+---
+--- Return table if JSON is an object or array.
+--- Return true, false, number and rapidjson.null respectively if JSON is a simple value.
+--- Return nil plus an error message as a second result when passed string is not a valid JSON.
+---@field load fun(filename: string): RapidJsonSerializable?, string?
+--- Creates a rapidjson Document object. Optionally create from a Lua table or string of JSON document.
+---@field Document fun(input: string | table): RapidJsonDocument
+--- Dump a Lua value to a JSON file.
+---@field dump fun(value: RapidJsonSerializable, filename: string, opts: RapidJsonEncodeOpts): boolean, string?
+--- The placeholder for null values.
+---@field null RapidJsonNullFn
+--- Create a new empty table that has the metatable field `__jsontype` set as 'object' so that the `encode` and `dump` function will encode it as a JSON object.
+---@field object fun(input?: table): table
+--- Create a new empty table that has the metatable field `__jsontype` set as 'array' so that the `encode` and `dump` function will encode it as a JSON array.
+---@field array fun(input?: table): table
+--- Creates a SchemaDocument from Document or a Lua table or a string contains a JSON schema.
+---@field SchemaDocument fun(input: RapidJsonDocument | table | string): RapidJsonSchemaDocument
+---Creates a SchemaValidator from a Schema Document
+---@field SchemaValidator fun(schema_doc: RapidJsonSchemaDocument): RapidJsonSchemaValidator
+
+---@class RapidJsonEncodeOpts
+--- Set true to make output string to be pretty formated. Default is false.
+---@field pretty boolean
+--- Set true to make JSON object keys be sorted. Default is false.
+---@field sort_keys boolean
+--- Set true to make empty table encode as JSON array. Default is false.
+---@field empty_table_as_array boolean
+
+---@class RapidJsonDocument
+---Parse JSON document contained in string s.
+---
+---Returns true on success. Returns false and additional error message when failed.
+---@field parse fun(self: RapidJsonDocument, s: string): boolean, string?
+---Get document member by JSON Pointer.
+---@field get fun(self: RapidJsonDocument, pointer: JsonPointer, default: RapidJsonSerializable): RapidJsonSerializable?
+---Set document member by JSON Pointer with specified value.
+---@field set fun(self: RapidJsonDocument, pointer: JsonPointer, value: RapidJsonSerializable)
+
+---@class RapidJsonSchemaDocument
+
+---@class RapidJsonSchemaValidator
+--- Validates a JSON document.
+---
+--- Returns true if the document is valid. Returns false and an extra error message if invalid.
+---@field validate fun(self: RapidJsonSchemaValidator, doc: RapidJsonDocument): boolean, string?
+
+---See [RFC 6901](https://www.rfc-editor.org/info/rfc6901/) for the full JSON pointer spec, or [this brief primer](https://gregsdennis.github.io/Manatee.Json/usage/pointer.html).
+---@class JsonPointer: string
+---@field private __jsonPointerBrand true
+
+---@alias RapidJsonSerializable boolean | RapidJsonNullFn | number | string | table
+---@alias RapidJsonNullFn fun(): function
+
+--------------------------------------------------
+--- ## SerialPorts
+--- > See the [full documentation](https://help.qsys.com/Content/Control_Scripting/Using_Lua_in_Q-Sys/SerialPorts.htm), replete with diagrams.
+---
+--- Serial port communication is supported via the RS-232 ports on some Q-SYS devices. You can use a scripting component, including Control Script and Block Controller, to create a serial port connection in Q-SYS.
+---@type SerialPort[]
+SerialPorts = {}
+
+---@class SerialPort
+---Lookup table of event types for use with the event handler. Identical to `TcpSocket` event types.
+---@field Events SerialPortEvents
+---Lookup table of EOL types for use with `:ReadLine()`. Identical to `TcpSocket` EOLs.
+---@field EOL SerialPortEOLType
+--- Function called on any serial event.
+---@field EventHandler fun(port: SerialPort, event: SerialPortEvent)
+--- Returns true if port is connected
+---@field IsOpen boolean
+--- Number of bytes of data in buffer
+---@field BufferLength integer
+---Attempts to open the serial port with the specified baud rate (up to 230400 bits per second).
+--- - `dataBits` - optional: 7, 8. Default = 8.
+--- - `parity` - optional with dataBits: "N" (None, default), "E" (Even), "O" (Odd).
+--- - `stop bits` - optional with dataBits and parity: 1 to one stop bit, 2 for two stop bits.
+---@field Open fun(self: SerialPort, baudRate: integer, dataBits?: 7 | 8, parity?: 'N' | 'E' | 'O', stopBits?: 1 | 2)
+---Closes the serial port
+---@field Close fun(self: SerialPort)
+---Writes specified data to the serial port. Raises error if port is not open.
+---@field Write fun(self: SerialPort, data: any)
+---Attempts to read up the 'length' bytes from serial buffer. Data is removed from serial buffer.
+---@field Read fun(self: SerialPort, length: integer): unknown
+---Attempts to read a 'line' from the serial buffer. `custom` is an optional string only used by `EOL.Custom`.
+---@field ReadLine
+---| fun(self: SerialPort, EOL: SerialPortEOL): string
+---| fun(self: SerialPort, EOL: SerialPortEOLCustom, custom?: string): string
+---Searches the serial buffer for string `str` (starting at integer `start_pos`) and returns the index of where `str` is found. `start_pos` defaults to 1.
+---@field Search fun(self: SerialPort, start_pos?: integer): integer
+
+---@alias SerialPortEvent TcpSocketEvent
+---@alias SerialPortEvents TcpSocketEvents
+---@alias SerialPortEOL TcpSocketEOL
+---@alias SerialPortEOLType TcpSocketEOLType
+---@alias SerialPortEOLCustom TcpSocketEOLCustom
+
+--------------------------------------------------
+--- ## SerialServerPorts
+--- Use the SerialServerPorts library to emulate the functionality of Q-SYS hardware Serial Port components, while internally redirecting connection state and data bidirectionally to and from a remote serial server device. SerialServerPorts allows you to bridge the gap between serial wiring and Lua TcpSocket library paradigms.
+---
+--- If you already have a script that successfully interfaces with RS-232-controlled gear using native Q-SYS serial ports, it can now be wired to a Virtual Serial Port, which establishes a communication path to a remote networked device port. This port acts as a serial tunnel to the remote physical serial port.
+--- @type SerialServerPort[]
+SerialServerPorts = {}
+
+---@class SerialServerPort: SerialPort
+
+--------------------------------------------------
+--- ## Snapshot
+--- Use the Snapshot methods to view, load, and save snapshots in the running design.
+---@class Snapshot
+---Returns a table of snapshots in the design.
+---@field GetNames fun(): string[]
+---Loads a snapshot with the provided name and bank with an optional ramp time.
+---@field Load fun(bank_name: string, snapshot_num: integer, ramp?: number)
+---Saves a snapshot with a provided name and bank.
+---@field Save fun(bank_name: string, snpashot_num: integer)
+Snapshot = {}
+
+--------------------------------------------------
+--- ## SNMP
+--- Use the SNMP library in Lua to monitor OIDs obtained from an SNMP-enabled device's MIB file.
+--- > Note: In the SNMP model, Q-SYS acts as the SNMP *Manager*,
+--- > while the device you intend to monitor runs an SNMP *Agent* that allows for monitoring.
+---@class SNMPSessionBuilder
+---@field New
+---| fun(session_type: SNMPSessionTypeV2): SNMPSessionV2
+---| fun(session_type: SNMPSessionTypeV3): SNMPSessionV3
+SNMPSession = {}
+
+--- ## SNMP
+--- Use the SNMP library in Lua to monitor OIDs obtained from an SNMP-enabled device's MIB file.
+---
+--- The SNMP class holds a series of utility tables for data types, auth types, and session types.
+---@class SNMP
+---@field SessionType SNMPSessionTypeTable
+---@field AuthType SNMPAuthType
+---@field AuthProt SNMPAuthProt
+---@field PrivProt SNMPPrivProt
+---@field SNMPDataType SNMPDataTypeTable
+SNMP = {}
+
+---@class _SNMPSession
+---@field setHostName fun(self: _SNMPSession, host_name: string)
+---Initiate the connection to the corresponding session.
+---@field startSession fun(self: _SNMPSession)
+---Request an object ID (OID) and pass the response to a Lua callback.
+---@field getRequest fun(self: _SNMPSession, oid: string, callback: fun(dataout: unknown))
+---Set a new value for a specified OID.
+---@field setRequest fun(self: _SNMPSession, oid: string, type: SNMPDataType, callback: fun(dataout: unknown))
+---Assign the Lua callback for successful SNMP events.
+---@field EventHandler fun(response: SNMPEventHandlerResponse)
+---Assign the Lua callback for unsuccessful SNMP events.
+---@field ErrorHandler fun(response: SNMPErrorHandlerResponse)
+
+---@class SNMPSessionV2: _SNMPSession
+---For SNMP v2 sessions only, set the community name for the session.
+---@field setCommunity fun(self: SNMPSessionV2, community_name: string)
+
+---@class SNMPSessionV3: _SNMPSession
+---For SNMP v3 only, set the authorization type for the session.
+---@field setAuthType fun(self: SNMPSessionV3, auth_type: SNMPAuthType)
+---For SNMP v3 only, set the authorization protocol for the session.
+---@field setAuthProt fun(self: SNMPSessionV3, auth_protocol: SNMPAuthProt)
+---For SNMP v3 only, set the privacy protocol for the session.
+---@field setPrivProt fun(self: SNMPSessionV3, priv_protocol: SNMPPrivProt)
+---For SNMP v3 only, set the user name for the session.
+---@field setUserName fun(self: SNMPSessionV3, username: string)
+---For SNMP v3 only, set the authorization pass phrase for the session.
+---@field setPassPhrase fun(self: SNMPSessionV3, passphrase: string)
+---For SNMP v3 only, set the privacy pass phrase for the session.
+---@field setPrivPassPhrase fun(self: SNMPSessionV3, priv_passphrase: string)
+
+---@class SNMPSessionTypeTable
+---@field v2 SNMPSessionTypeV2
+---@field v3 SNMPSessionTypeV3
+
+---@class SNMPSessionTypeV2
+---@field private __SNMPSessionTypeV2Brand true
+---@class SNMPSessionTypeV3
+---@field private __SNMPSessionTypeV3Brand true
+
+--- Handlers
+
+---@class SNMPEventHandlerResponse
+---The integer ID for bookkeeping purposes.
+---@field RequestID integer
+---The object ID for the response.
+---@field OID string
+---The string representation for the current state of the project.
+---@field Value string
+---The host name for the response.
+---@field HostName string
+
+---@class SNMPErrorHandlerResponse
+---@field Error "Time Out" | "Send Failed" | "Sec Error" | "SNMP Error" | "No Such Instance" | "No Such Object"
+
+--- Auth Type
+
+---@class SNMPAuthTypeTable
+---@field NoAuth SNMPNoAuth
+---@field AuthNoPriv SNMPAuthNoPriv
+---@field AuthPriv SNMPAuthPriv
+
+---@class SNMPAuthType
+---@field private __SNMPAuthTypeBrand true
+
+---@class SNMPNoAuth: SNMPAuthType
+---@field private __SNMPNoAuthBrand true
+---@class SNMPAuthNoPriv: SNMPAuthType
+---@field private __SNMPAuthNoPrivBrand true
+---@class SNMPAuthPriv: SNMPAuthType
+---@field private __SNMPAuthPrivBrand true
+
+--- Auth Protocol
+
+---@class SNMPAuthProtTable
+---@field NoAuth SNMPAuthProtNoAuth
+---@field MD5 SNMPAuthProtMD5
+---@field SHA SNMPAuthProtSHA
+
+---@class SNMPAuthProt
+---@field private __SNMPAuthProtBrand true
+
+---@class SNMPAuthProtNoAuth: SNMPAuthProt
+---@field private _SNMPAuthProtNoAuthBrand true
+---@class SNMPAuthProtMD5: SNMPAuthProt
+---@field private _SNMPAuthProtMD5Brand true
+---@class SNMPAuthProtSHA: SNMPAuthProt
+---@field private _SNMPAuthProtSHABrand true
+
+--- Privacy Protocol
+
+---@class SNMPPrivProtTable
+---@field NoPriv SNMPPrivProtNoPriv
+---@field AES SNMPPrivProtAES
+---@field DES SNMPPrivProtDES
+
+---@class SNMPPrivProt
+---@field private __SNMPPrivProtBrand true
+
+---@class SNMPPrivProtNoPriv: SNMPPrivProt
+---@field private _SNMPPrivProtNoPrivBrand true
+---@class SNMPPrivProtAES: SNMPPrivProt
+---@field private _SNMPPrivProtAESBrand true
+---@class SNMPPrivProtDES: SNMPPrivProt
+---@field private _SNMPPrivProtDESBrand true
+
+--- Data Types
+
+---@class SNMPDataTypeTable
+---@field unknown SNMPDataTypeUnknown
+---@field integer32 SNMPDataTypeInteger32
+---@field unsigned32 SNMPDataTypeUnsigned32
+---@field unsigned_integer32 SNMPDataTypeUnsignedInteger32
+---@field timeticks SNMPDataTypeTimeticks
+---@field ip_address SNMPDataTypeIpAddress
+---@field object_id SNMPDataTypeObjectId
+---@field octet_string SNMPDataTypeOctetString
+---@field hex SNMPDataTypeHex
+---@field decimal SNMPDataTypeDecimal
+---@field bit_string SNMPDataTypeBitString
+---@field integer64 SNMPDataTypeInteger64
+---@field unsigned64 SNMPDataTypeUnsigned64
+---@field float32 SNMPDataTypeFloat32
+---@field double64 SNMPDataTypeDouble64
+
+---@class SNMPDataType
+---@field private _SNMPDataTypeBrand true
+
+---@class SNMPDataTypeUnknown: SNMPDataType
+---@field private _SNMPDataTypeUnknownBrand true
+---@class SNMPDataTypeInteger32: SNMPDataType
+---@field private _SNMPDataTypeInteger32Brand true
+---@class SNMPDataTypeUnsigned32: SNMPDataType
+---@field private _SNMPDataTypeUnsigned32Brand true
+---@class SNMPDataTypeUnsignedInteger32: SNMPDataType
+---@field private _SNMPDataTypeUnsigned_integer32Brand true
+---@class SNMPDataTypeInteger64: SNMPDataType
+---@field private _SNMPDataTypeInteger64Brand true
+---@class SNMPDataTypeUnsigned64: SNMPDataType
+---@field private _SNMPDataTypeUnsigned64Brand true
+---@class SNMPDataTypeFloat32: SNMPDataType
+---@field private _SNMPDataTypeFloat32Brand true
+---@class SNMPDataTypeDouble64: SNMPDataType
+---@field private _SNMPDataTypeDouble64Brand true
+---@class SNMPDataTypeTimeticks: SNMPDataType
+---@field private _SNMPDataTypeTimeticksBrand true
+---@class SNMPDataTypeIpAddress: SNMPDataType
+---@field private _SNMPDataTypeIp_addressBrand true
+---@class SNMPDataTypeObjectId: SNMPDataType
+---@field private _SNMPDataTypeObject_idBrand true
+---@class SNMPDataTypeOctetString: SNMPDataType
+---@field private _SNMPDataTypeOctet_stringBrand true
+---@class SNMPDataTypeHex: SNMPDataType
+---@field private _SNMPDataTypeHexBrand true
+---@class SNMPDataTypeDecimal: SNMPDataType
+---@field private _SNMPDataTypeDecimalBrand true
+---@class SNMPDataTypeBitString: SNMPDataType
+---@field private _SNMPDataTypeBit_stringBrand true
+
+--------------------------------------------------
+--- ## SNMPTrap
+--- Use the SNMPTrap library in Lua to receive trap notifications from an SNMP-enabled device.
+--- > Note: In the SNMP model, Q-SYS acts as the SNMP *Manager*,
+--- > while the device you intend to monitor runs an SNMP *Agent* that allows for monitoring.
+---@class SNMPTrap
+---@field New fun(trap_name: string): SNMPTrapListener
+SNMPTrap = {}
+
+---@class SNMPTrapListener
+---Begin a trap listening session.
+---@field startSession fun(self: SNMPTrapListener)
+---Assign a Lua callback for successful SNMP events.
+---@field EventHandler fun(response: SNMPTrapEventHandlerResponse)
+---Assign a Lua callback for unsuccessful SNMP events.
+---@field ErrorHandler fun(response: SNMPTrapErrorHandlerResponse)
+
+---@class SNMPTrapEventHandlerResponse
+---The integer ID for bookkeeping purposes.
+---@field RequestID integer
+---The object ID for the response.
+---@field OID string
+---The string representation for the current state of the project.
+---@field Value string
+---The host name for the response.
+---@field HostName string
+
+---@class SNMPTrapErrorHandlerResponse
+---@field Error string
+
+--------------------------------------------------
+--- ## SSH
+---
+--- The Ssh object allows Q-SYS cores to make secure client connections to devices on the network.
+--- It is very similar to TcpSocket, but requires additional connection arguments (host, port, user, password).
+--- Unlike TcpSocket, a standard, unified event handler function is not supported.
+--- Additionally, compared to TcpSocket, there is a LoginFailed event handler that is called if login credentials are incorrect.
+---
+--- > Note: Our implementation supports the following public key algorithms: ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, ssh-rsa, rsa-sha2-512, rsa-sha2-256,ssh-dss.
+---@class SSHBuilder
+---@field New fun(): SSH
+Ssh = {}
+
+---@class SSH
+---Attempts to connect using the specified host address, port, and credentials.
+---@field Connect fun(self: SSH, host: string, port: integer, user: string, password: string)
+---Disconnects the socket.
+---@field Disconnect fun(self: SSH)
+---Writes specified data to the socket. Raises error if socket is not connected.
+---@field Write fun(self: SSH, data: string)
+---Attempts to read up to 'length' bytes from socket. These bytes are removed from the buffer, leaving any remaining bytes beyond the 'length' specified.
+---
+---Returns a string containing the number of bytes requested or the number of bytes available, whichever comes first. Returns Nil if the buffer is empty.
+---@field Read fun(self: SSH, length: integer): string
+---Attempts to read a 'line' from the socket buffer. Choose the EOL from the `TcpSocket.EOL` table.
+---
+---Returns a string of the read contents up until the EOL sequence, or returns `nil` if the EOL was not found.
+---@field ReadLine
+---| fun(self: SSH, eol_keyword: TcpSocketEOL): string?
+---| fun(self: SSH, eol_keyword: TcpSocketEOLCustom, custom: string): string?
+---Searches the socket buffer for string (starting at integer 'start_pos') and returns the index of where `str` is found. `start_pos` defaults to 1.
+---
+---Returns the integer index of the substring. Returns `nil` if not found.
+---@field Search fun(str: string, start_pos?: integer): integer?
+---Set a public key in SSH-format `<algorithm> <key> <comment>`. Example:
+---
+---`ssh.PublicKey = "ssh-ed12345-cert-v01@openssh.com AAAAIHNza1234567890 Comment"`
+---@field PublicKey string
+---Set a private key in OpenSSL PEM format:
+---```
+---[[-----begin openssh private key-----]]
+---1234567890123456789012345678901234567890
+---........
+---[[-----end openssh private key-----]]
+---```
+---@field PrivateKey string
+---Set a password used in conjunction with the private key (if it is password-protected).
+---@field PrivateKeyPassword string
+---Set the certificate string for certificate-based access.
+---@field Certificate string
+---Event handler to be called upon connection to remote host.
+---@field Connected fun(tcpTable: table)
+---Event handler to be called when socket is attempting to reconnect to the remote host.
+---@field Reconnect fun(tcpTable: table)
+---Event handler to be called when there is new data available in the socket buffer.
+---@field Data fun(tcpTable: table)
+---Event handler to be called when the socket is closed by the remote host.
+---@field Closed fun(tcpTable: table)
+---Event handler to be called upon a failed login.
+---@field LoginFailed fun(tcpTable: table)
+---Event handler to be called when the socket is closed due to an error.
+---@field Error fun(tcpTable: table, err: unknown)
+---Event handler to be called when a socket is closed due to read/write timeout.
+---@field Timeout fun(tcpTable: table, err: unknown)
+---Time, in seconds, to wait for data to be available on socket before raising an error. Default is 0.
+---@field ReadTimeout number
+---Time, in seconds, to wait for data write to complete before raising an error. Default is 0.
+---@field WriteTimeout number
+---Time, in seconds, to wait before attempting to reconnect - `0` disables automatic reconnection. Default is 5.
+---@field ReconnectTimeout number
+---(read-only) `true` if the socket is connected.
+---@field IsConnected boolean
+---Sets interactive mode for SSH connections, opening a PTY (pseudoterminal). Set this property to `true` if you device requires this.
+---Default is `false`.
+---@field IsInteractive boolean
+---Amount of data in the buffer, in bytes.
+---@field BufferLength integer
+
+--------------------------------------------------
+--- ## Timer
+---@class Timer
+---@field New fun(): Timer
+---@field EventHandler fun()
+---@field Start fun(self: Timer, duration: number) Duration in seconds
+---@field Stop fun(self: Timer)
+---@field CallAfter fun(callback: function, delay: number)
+Timer = {}
+
+--------------------------------------------------
+--- ## System
+---
+--- Use the system functions to return Q-SYS environment information.
+---@class System
+---The build number of the Q-SYS environment. For example, for version `7.1.0` this will be `0`, for `7.1.1` it will be `1`.
+---@field BuildVersion string
+---The Q-SYS core's Locking ID, which is used for Q-SYS feature license activation. For more information, see [Licensing](https://help.qsys.com/Content/Core_Manager/Core_Management/Licensing.htm).
+---@field LockingId string
+---Whether or not the design is emulating.
+---@field IsEmulating boolean
+---The major version number of the Q-SYS environment. For example, for version `7.1.0` this will be `7`.
+---@field MajorVersion string
+---The minor version number of the Q-SYS environment. For example, for version `7.1.0` this will be `1`.
+---@field MinorVersion string
+---The complete version number of the Q-SYS environment.
+---@field Version string
+System = {}
+
 
 --------------------------------------------------
 --- UdpSocket
@@ -151,7 +1941,7 @@ UdpSocket = {}
 ---@field New fun(): TcpSocket
 ---@field Connect fun(self, ipAddress: string, port: string)
 ---@field Disconnect fun()
----@field EventHandler fun(sock: TcpSocket, evt: TcpSocketEvents, err: string?)
+---@field EventHandler TcpSocketEventHandler
 ---@field ReadLine
 ---| fun(self: TcpSocket, EOL: TcpSocketEOL): string
 ---| fun(self: TcpSocket, EOL: TcpSocketEOLCustom, custom: string): string
@@ -181,11 +1971,17 @@ local TcpSocketEvents = {}
 -- in lieu of a proper enum type, I'm using so-called 'opaque' classes and inheritance
 
 ---@class TcpSocketEOLType
+---The end of line is any sequence of any number of carriage return and/or linefeed characters. This is the appropriate choice if the protocol uses simply a carriage return as the end of message.
 ---@field Any TcpSocketEOLAny
+---The end of the line is an optional carriage return, followed by a linefeed. (In other words, it is either a `\r\n` or a `\n`.) This format is useful in parsing text-based Internet protocols, since the standards generally prescribe a `\r\n` line-terminator, but nonconformant clients sometimes use just `\n`.
 ---@field CrLf TcpSocketEOLCrLf
+---The end of a line is a single carriage return, followed by a single linefeed. (This is also known as `\r\n`. The ASCII values are `0x0D 0x0A`).
 ---@field CrLfStrict TcpSocketEOLCrLfStrict
+---The end of a line is a single linefeed character. (This is also known as `\n`. It is ASCII value is `0x0A`.)
 ---@field Lf TcpSocketEOLLf
+---The end of line is a single byte with the value 0 — an ASCII `NUL`.
 ---@field Null TcpSocketEOLNull
+---The end of line is defined by the string passed into the `:ReadLine()` method.
 ---@field Custom TcpSocketEOLCustom
 
 ---@class TcpSocketEOL
@@ -197,3 +1993,153 @@ local TcpSocketEvents = {}
 ---@class TcpSocketEOLLf: TcpSocketEOL
 ---@class TcpSocketEOLNull: TcpSocketEOL
 ---@class TcpSocketEOLCustom: TcpSocketEOL
+
+---@alias TcpSocketEventHandler fun(sock: TcpSocket, evt: TcpSocketEvents, err: string?)
+
+--------------------------------------------------
+--- ## TcpSocketServer
+--- The TcpServer object allows Q-SYS Core processors to accept client TCP/IP connections from devices on the network.
+---
+--- TcpSocketServer is different from the TcpSocket library because of the inbound/waiting nature of a TCP server. TcpSocket generally allows Q-SYS to establish outgoing TCP client sessions to remote TCP servers. The TcpSocketServer library enables a script to create a TCP "listener" on a specific TCP port. This listener isn't the individual TCP socket itself – it "emits" a unique TcpSocket instance whenever a remote TCP client connects to the listen port. Thus, the TcpSocketServer instance's EventHandler is where the specific incoming TCP socket connection is granted a unique socket instance (the argument of the TcpSocketServer's EventHandler function). The EventHandler target function for this new socket instance will be defined as an anonymous function or (more likely) as a reference to a separate socket event handling function.
+--- > Note: If multiple incoming socket connections are made, a separate socket instance (and EventHandler) are created by the Lua runtime engine for each connection and all socket transactions are handled by each socket connection's separate EventHandler instances (which are assigned only as necessary). The IP address of the connecting device will be available in each sock instance, see .PeerAddress for more information.
+---@class TcpSocketServer
+--- Creates a new TcpServer.
+---@field New fun(): TcpServer
+TcpSocketSever = {}
+
+---@class TcpServer
+---Opens the TcpServer on the specified TCP port on all network interfaces.
+---@field Listen fun(self: TcpServer, port: integer)
+---Close the TcpServer and disconnect the socket.
+---@field Close fun(self: TcpServer)
+---Function to be called on any socket or event.
+---@field EventHandler TcpSocketEventHandler
+
+--------------------------------------------------
+--- ## Uci
+--- Use the Uci API functions to programmatically control and modify user control interfaces in Q-SYS.
+---
+--- The UCI Script tab contains a familiar interface for authoring Lua code specific to the selected UCI. This makes it easy to duplicate a UCI and update the new one (i.e., modify the script) with different parameters. One use case, for example, is having multiple UCIs with differing Layer and Shared Layer visibility settings.
+--- > Note:  Some Lua methods are not supported – see Unsupported Lua Methods for details. When referencing the Uci Lua methods in your UCI script, it will not work if you define the UCI_Name variable because the script is local to the UCI and its name.
+---
+--- ### Unsupported Lua methods
+--- Some Lua methods are not supported in UCI scripts, including methods from the following libraries. If you use these methods in the UCI Script tab, you will see this error in the Debug Output window: "This feature is unavailable in UCI Controller."
+---
+--- - Bonjour
+--- - Curl
+--- - dir
+--- - Email
+--- - http
+--- - HttpClient
+--- - icmp
+--- - imap
+--- - lua_reflect
+--- - loop_player
+--- - Midi
+--- - Ping
+--- - Serial
+--- - socket
+--- - snmp
+--- - Ssh
+--- - TcpSocket
+--- - udp
+--- - usb
+--- - UdpSocket
+---@class UCI
+--- Gets visibility of a UCI layer, optionally with the status for a specific layer. Returns a table of UCI details, or an error if a specified UCI is not found.
+--- > Note: When using `Uci.GetUciPages` within a UCI script, do not use the `UCI_Name` argument.
+---
+--- Example of a possible return:
+---```lua
+--- {
+---   MyUCI: {
+---     ["Page 1"]: {
+---       ["Layer 1"]: true,
+---     }
+---   },
+---   MyOtherUCI: {
+---     ["Page 1"]: {
+---       ["Layer 1"]: true,
+---     },
+---     ["Page 2"]: {
+---       ["Layer 1"]: false,
+---       ["Layer 2"]: true,
+---     }
+---   }
+--- }
+---```
+---@field GetLayerVisibility fun(uci_name?: string, page_name?: string, layer_name?: string): UciGetLayerResponse | string
+--- Return all UCI names.
+---@field GetUcis fun(): { name: string }[]
+--- Returns the names of all pages in a specified UCI.
+--- > Note: When using `Uci.GetUciPages` within a UCI script, do not use the `UCI_Name` argument.
+---@field GetUciPages 
+---|fun(uci_name: string): { name: string }[]
+---|fun(): { name: string }[]
+--- Returns the names of all layers in a specified UCI page.
+--- > Note: When using `Uci.GetUciPages` within a UCI script, do not use the `UCI_Name` argument.
+---@field GetUciPageLayers 
+---| fun(uci_name: string, page_name: string): { name: string, visibility: boolean, isShared: boolean }[]
+---| fun(page_name: string): { name: string, visibility: boolean, isShared: boolean }[]
+--- Returns the value of a variable that has been set in the UCI.
+---@field GetVariable 
+---| fun(uci_name: string, variable_name: string): unknown
+---| fun(variable_name: string): unknown
+--- Enable the ability to log off from a specified TSC touchscreen controller or UCI Viewer.
+--- > Note: Uci.LogOff can log out only if PIN security is enabled in Q-SYS Core Manager.
+---@field LogOff fun(tsc_name: string)
+---Set a specified UCI page layer's visibility and transition type.
+---@field SetLayerVisibility 
+---| fun(page_name: string, layer_name: string, visibility: boolean, transition_type: 'none' | 'fade' | 'left' | 'right' | 'bottom' | 'top'): nil
+---| fun(uci_name: string, page_name: string, layer_name: string, visibility: boolean, transition_type: 'none' | 'fade' | 'left' | 'right' | 'bottom' | 'top' ): nil
+---Set which UCI page to display on a TSC touchscreen controller or UCI Viewer.
+---@field SetPage fun(tsc_name: string, page_in_uci: string)
+---Set the screen status of a TSC touchscreen controller or UCI Viewer.
+---@field SetScreen fun(tsc_name: string, state: 'on' | 'off' | 'dim')
+---Set a specified _shared_ UCI page layer's visibility and transition type.
+---@field SetSharedLayerVisibility
+---| fun(uci_name: string, layer_name: string, visibility: boolean, transition_type: 'none' | 'fade' | 'left' | 'right' | 'bottom' | 'top'): nil
+---| fun(layer_name: string, visibility: boolean, transition_type: 'none' | 'fade' | 'left' | 'right' | 'bottom' | 'top'): nil
+---Set which UCI to display on a TSC touchscreen controller or UCI Viewer.
+---@field SetUCI fun(tsc_name: string, uci_name: string)
+---Sets the Value of a Variable within a UCI.
+---@field SetVariable fun(uci_name: string, variable_name: string, value: any)
+---Display a dialog in a UCI that contains a title, message, and button selection list.
+---@field ShowDialog fun(uci_name: string, dialog_table: string)
+Uci = {}
+
+---@class UciShowDialogResponse 
+---@field title string
+---@field message string
+---The button list is a table consisting of strings – one string per desired response button.
+---@field buttons string[]
+---The EventHandler Function receives an integer index of which button was pressed. **Thr index is zero-based**, so add 1 to the integer to match a Lua table entry.
+---@field handler fun(index: integer)
+
+---@alias UciGetLayerResponse { [string]: { [string]: { [string]: boolean } } }
+
+
+--------------------------------------------------
+--- ## WebSocket
+--- WebSocket enables two-way communication between a client running code in a controlled environment to a remote host that has opted-in to communications from that code. The security model used for this is the origin based security model commonly used by web browsers. WebSocket consists of an opening handshake followed by basic message framing, layered over TCP. The goal of this technology is to provide a mechanism for browser-based applications that need two-way communication with servers that does not rely on opening multiple HTTP connections.
+---@class WebSocketBuilder
+---@field New fun(): WebSocket
+WebSocket = {}
+
+---@class WebSocket
+---Connect to host with given protocol (ws or wss) to URL and port with optional sub-protocol.
+---@field Connect fun(self: WebSocket, protocol: 'ws' | 'wss', host: string, url: string, port: integer, sub_protocol?: string, headers: table<string, string>)
+---Sends a message to the server. If `is_binary` is true, will write the message as binary, otherwise as ascii.
+---@field Write fun(self: WebSocket, message: string, is_binary: boolean)
+---Close the connection to the server.
+---@field Close fun(self: WebSocket)
+---Function to be called upon connection.
+---@field Connected fun(self: WebSocket)
+---Function to be called when a new message is received.
+---@field Data fun(self: WebSocket, ws: WebSocket, data: string)
+---Function to be called when an error occurs.
+---@field Error fun(self: WebSocket, ws: WebSocket, err: string)
+---Function to be called when the socket is closed.
+---@field Closed fun(self: WebSocket, ws: WebSocket)
+---Ping is used to keep a WebSocket connection alive.
+---@field Ping fun(self: WebSocket, ws: WebSocket)

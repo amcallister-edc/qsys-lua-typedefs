@@ -1148,21 +1148,21 @@ UsbMonitor = {}
 --- ## LuaXML (Soft Deprecated)
 --- > **Warning**: This is a deprecated external module. It hasn't received updates since 2013, and the public repository was archived in 2020.
 --- > -Editor
---- 
---- Using the LuaXML module provides a very simple and natural mapping between the XML data format and Lua tables. 
+---
+--- Using the LuaXML module provides a very simple and natural mapping between the XML data format and Lua tables.
 --- Allowing you to parse XML data just using Lua's normal table access and iteration methods.
 --- This may be useful in cases when talking to 3rd party devices or services that use XML formatting for their data.
---- 
+---
 --- ### Usage
 --- To use LuaXML, add the following line to your script:
 --- ```lua
 --- ---@type LuaXML <-- include for type definitions
 --- LuaXML = require "LuaXML"
 --- ```
---- 
+---
 ---@class LuaXML
 --- Creates a new LuaXML object.
---- 
+---
 --- `arg`: (Optional) A table to be converted to a LuaXML object, or the tag of the new LuaXML object.
 ---@field new fun(arg?: string | table): LuaXMLObject
 --- Appends a new subordinate LuaXML object to an existing one, optionally sets tag.
@@ -1170,7 +1170,7 @@ UsbMonitor = {}
 --- ### Arguments
 --- - `var`: The parent LuaXML object.
 --- - `tag`: (Optional) The tag of the appended LuaXML object.
---- 
+---
 --- Returns appended LuaXML object. Returns `nil` in case of error.
 ---@field append fun(var: LuaXMLObject, tag?: string): LuaXMLObject?
 --- Iterate subelements (“XML children”) as key – value pairs.
@@ -1202,9 +1202,9 @@ UsbMonitor = {}
 --- - `tag`: (Optional) If set, has to match the XML tag (i.e. must be equal to the tag(var, nil) result).
 --- - `key`: (Optional) If set, a corresponding attribute key needs to be present (exact name match).
 --- - `value`: (Optional) Arbitrary Lua value. If set, the attribute value for key has to match it.
---- 
+---
 --- Returns the `var` argument converted to a LuaXML object, equivalent to `xml.new(var)` if successful. Returns `nil` in case of error.
---- 
+---
 --- Errors if passed value is not convertable to a string.
 ---@field match fun(var: LuaXMLObject, tag?: string, key?: string, value?: any): LuaXMLObject?
 ---Loads XML data from a file and returns it as table.
@@ -1244,10 +1244,10 @@ UsbMonitor = {}
 --- ## Mixer
 --- Mixer objects allow access to Mixer components that have been named in the design.
 --- To create a mixer object, call `Mixer.New( mixerName )`.
---- 
+---
 --- The mixer object uses a string specification to determine which inputs and outputs to apply changes to.
 --- The syntax supports either space or comma separated numbers, ranges of numbers or all (*). It supports negation of selection with the '!' operator.
---- 
+---
 --- | Name        | Description                           |
 --- |-------------|---------------------------------------|
 --- | `*`         | Everything                            |
@@ -1257,7 +1257,7 @@ UsbMonitor = {}
 --- | `1-3 5-9`   | channels 1 through 3 and 5 through 9  |
 --- | `1-8 !3`    | channels 1 through 8 except 3         |
 --- | `* !3-5`    | everything but channels 3 through 5   |
---- 
+---
 ---@class Mixer
 ---@field New fun(name: string): MixerInstance
 Mixer = {}
@@ -1324,7 +1324,7 @@ NamedControl = {}
 
 --------------------------------------------------
 --- ## Network
---- 
+---
 --- Use the Network commands to return the full host name and IP address of a specified host, or obtain a table of network interface names and their IP addresses.
 ---
 ---@class Network
@@ -1362,7 +1362,7 @@ Notifications = {}
 --- Use the Ping library in Lua to check whether a device is reachable on the network.
 --- > Note: The Lua Ping library requires that you run Q-SYS Designer as administrator ("Run as administrator" option in Windows) when emulating your design.
 --- > If you see a non-terminating "Socket failed to open" error message in the debug window, re-launch Designer as administrator.
----@class Ping 
+---@class Ping
 ---@field New fun(target_host: string): PingInstance
 Ping = {}
 
@@ -1403,7 +1403,7 @@ QRCode = {}
 --------------------------------------------------
 --- ## RapidJson
 --- Use the RapidJSON module to quickly encode and decode large Lua tables to and from JSON documents (strings).
---- This may be useful in cases where an API is expecting a JSON string (instead of tables), 
+--- This may be useful in cases where an API is expecting a JSON string (instead of tables),
 --- or if you want to convert a Lua table of values into a string that can then be saved in a control value.
 --- > Tip: RapidJSON is similar to the standard JSON module, but can handle large amounts of data without risk of raising execution count errors.
 --- > For this reason, it is recommended to use the RapidJSON module instead of the JSON module.
@@ -1422,17 +1422,17 @@ QRCode = {}
 --- This function does not support:
 --- - Q-SYS Controls
 --- - Serialport, TcpSocket, UdpSocket, Timer objects, etc.
---- 
+---
 --- Returns JSON string on success. Returns `nil` on failure, plus an error message as a second result.
 ---@field encode fun(value: RapidJsonSerializable, opts: RapidJsonEncodeOpts): string?, string?
 --- Decode JSON to a Lua table.
---- 
+---
 --- Return table if JSON is an object or array.
 --- Return true, false, number and rapidjson.null respectively if JSON is a simple value.
 --- Return nil plus an error message as a second result when passed string is not a valid JSON.
 ---@field decode fun(jsonstring: string): RapidJsonSerializable?, string?
 --- Load JSON into a Lua table.
---- 
+---
 --- Return table if JSON is an object or array.
 --- Return true, false, number and rapidjson.null respectively if JSON is a simple value.
 --- Return nil plus an error message as a second result when passed string is not a valid JSON.
@@ -1452,9 +1452,9 @@ QRCode = {}
 ---Creates a SchemaValidator from a Schema Document
 ---@field SchemaValidator fun(schema_doc: RapidJsonSchemaDocument): RapidJsonSchemaValidator
 
----@class RapidJsonEncodeOpts 
+---@class RapidJsonEncodeOpts
 --- Set true to make output string to be pretty formated. Default is false.
----@field pretty boolean 
+---@field pretty boolean
 --- Set true to make JSON object keys be sorted. Default is false.
 ---@field sort_keys boolean
 --- Set true to make empty table encode as JSON array. Default is false.
@@ -1474,7 +1474,7 @@ QRCode = {}
 
 ---@class RapidJsonSchemaValidator
 --- Validates a JSON document.
---- 
+---
 --- Returns true if the document is valid. Returns false and an extra error message if invalid.
 ---@field validate fun(self: RapidJsonSchemaValidator, doc: RapidJsonDocument): boolean, string?
 
@@ -1488,7 +1488,7 @@ QRCode = {}
 --------------------------------------------------
 --- ## SerialPorts
 --- > See the [full documentation](https://help.qsys.com/Content/Control_Scripting/Using_Lua_in_Q-Sys/SerialPorts.htm), replete with diagrams.
---- 
+---
 --- Serial port communication is supported via the RS-232 ports on some Q-SYS devices. You can use a scripting component, including Control Script and Block Controller, to create a serial port connection in Q-SYS.
 ---@type SerialPort[]
 SerialPorts = {}
@@ -1516,7 +1516,7 @@ SerialPorts = {}
 ---Attempts to read up the 'length' bytes from serial buffer. Data is removed from serial buffer.
 ---@field Read fun(self: SerialPort, length: integer): unknown
 ---Attempts to read a 'line' from the serial buffer. `custom` is an optional string only used by `EOL.Custom`.
----@field ReadLine 
+---@field ReadLine
 ---| fun(self: SerialPort, EOL: SerialPortEOL): string
 ---| fun(self: SerialPort, EOL: SerialPortEOLCustom, custom?: string): string
 ---Searches the serial buffer for string `str` (starting at integer `start_pos`) and returns the index of where `str` is found. `start_pos` defaults to 1.
@@ -1531,7 +1531,7 @@ SerialPorts = {}
 --------------------------------------------------
 --- ## SerialServerPorts
 --- Use the SerialServerPorts library to emulate the functionality of Q-SYS hardware Serial Port components, while internally redirecting connection state and data bidirectionally to and from a remote serial server device. SerialServerPorts allows you to bridge the gap between serial wiring and Lua TcpSocket library paradigms.
---- 
+---
 --- If you already have a script that successfully interfaces with RS-232-controlled gear using native Q-SYS serial ports, it can now be wired to a Virtual Serial Port, which establishes a communication path to a remote networked device port. This port acts as a serial tunnel to the remote physical serial port.
 --- @type SerialServerPort[]
 SerialServerPorts = {}
@@ -1553,7 +1553,7 @@ Snapshot = {}
 --------------------------------------------------
 --- ## SNMP
 --- Use the SNMP library in Lua to monitor OIDs obtained from an SNMP-enabled device's MIB file.
---- > Note: In the SNMP model, Q-SYS acts as the SNMP *Manager*, 
+--- > Note: In the SNMP model, Q-SYS acts as the SNMP *Manager*,
 --- > while the device you intend to monitor runs an SNMP *Agent* that allows for monitoring.
 ---@class SNMPSessionBuilder
 ---@field New
@@ -1563,7 +1563,7 @@ SNMPSession = {}
 
 --- ## SNMP
 --- Use the SNMP library in Lua to monitor OIDs obtained from an SNMP-enabled device's MIB file.
---- 
+---
 --- The SNMP class holds a series of utility tables for data types, auth types, and session types.
 ---@class SNMP
 ---@field SessionType SNMPSessionTypeTable
@@ -1615,7 +1615,7 @@ SNMP = {}
 
 --- Handlers
 
----@class SNMPEventHandlerResponse 
+---@class SNMPEventHandlerResponse
 ---The integer ID for bookkeeping purposes.
 ---@field RequestID integer
 ---The object ID for the response.
@@ -1631,7 +1631,7 @@ SNMP = {}
 --- Auth Type
 
 ---@class SNMPAuthTypeTable
----@field NoAuth SNMPNoAuth 
+---@field NoAuth SNMPNoAuth
 ---@field AuthNoPriv SNMPAuthNoPriv
 ---@field AuthPriv SNMPAuthPriv
 
@@ -1735,7 +1735,7 @@ SNMP = {}
 --------------------------------------------------
 --- ## SNMPTrap
 --- Use the SNMPTrap library in Lua to receive trap notifications from an SNMP-enabled device.
---- > Note: In the SNMP model, Q-SYS acts as the SNMP *Manager*, 
+--- > Note: In the SNMP model, Q-SYS acts as the SNMP *Manager*,
 --- > while the device you intend to monitor runs an SNMP *Agent* that allows for monitoring.
 ---@class SNMPTrap
 ---@field New fun(trap_name: string): SNMPTrapListener
@@ -1764,12 +1764,12 @@ SNMPTrap = {}
 
 --------------------------------------------------
 --- ## SSH
---- 
---- The Ssh object allows Q-SYS cores to make secure client connections to devices on the network. 
+---
+--- The Ssh object allows Q-SYS cores to make secure client connections to devices on the network.
 --- It is very similar to TcpSocket, but requires additional connection arguments (host, port, user, password).
---- Unlike TcpSocket, a standard, unified event handler function is not supported. 
+--- Unlike TcpSocket, a standard, unified event handler function is not supported.
 --- Additionally, compared to TcpSocket, there is a LoginFailed event handler that is called if login credentials are incorrect.
---- 
+---
 --- > Note: Our implementation supports the following public key algorithms: ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, ssh-rsa, rsa-sha2-512, rsa-sha2-256,ssh-dss.
 ---@class SSHBuilder
 ---@field New fun(): SSH
@@ -1789,7 +1789,7 @@ Ssh = {}
 ---Attempts to read a 'line' from the socket buffer. Choose the EOL from the `TcpSocket.EOL` table.
 ---
 ---Returns a string of the read contents up until the EOL sequence, or returns `nil` if the EOL was not found.
----@field ReadLine 
+---@field ReadLine
 ---| fun(self: SSH, eol_keyword: TcpSocketEOL): string?
 ---| fun(self: SSH, eol_keyword: TcpSocketEOLCustom, custom: string): string?
 ---Searches the socket buffer for string (starting at integer 'start_pos') and returns the index of where `str` is found. `start_pos` defaults to 1.
@@ -1830,7 +1830,7 @@ Ssh = {}
 ---@field ReadTimeout number
 ---Time, in seconds, to wait for data write to complete before raising an error. Default is 0.
 ---@field WriteTimeout number
----Time, in seconds, to wait before attempting to reconnect - `0` disables automatic reconnection. Default is 5. 
+---Time, in seconds, to wait before attempting to reconnect - `0` disables automatic reconnection. Default is 5.
 ---@field ReconnectTimeout number
 ---(read-only) `true` if the socket is connected.
 ---@field IsConnected boolean
@@ -1852,7 +1852,7 @@ Timer = {}
 
 --------------------------------------------------
 --- ## System
---- 
+---
 --- Use the system functions to return Q-SYS environment information.
 ---@class System
 ---The build number of the Q-SYS environment. For example, for version `7.1.0` this will be `0`, for `7.1.1` it will be `1`.
@@ -2015,3 +2015,106 @@ TcpSocketSever = {}
 ---Function to be called on any socket or event.
 ---@field EventHandler TcpSocketEventHandler
 
+
+--------------------------------------------------
+--- ## Uci
+--- Use the Uci API functions to programmatically control and modify user control interfaces in Q-SYS.
+---
+--- The UCI Script tab contains a familiar interface for authoring Lua code specific to the selected UCI. This makes it easy to duplicate a UCI and update the new one (i.e., modify the script) with different parameters. One use case, for example, is having multiple UCIs with differing Layer and Shared Layer visibility settings.
+--- > Note:  Some Lua methods are not supported – see Unsupported Lua Methods for details. When referencing the Uci Lua methods in your UCI script, it will not work if you define the UCI_Name variable because the script is local to the UCI and its name.
+---
+--- ### Unsupported Lua methods
+--- Some Lua methods are not supported in UCI scripts, including methods from the following libraries. If you use these methods in the UCI Script tab, you will see this error in the Debug Output window: "This feature is unavailable in UCI Controller."
+---
+--- - Bonjour
+--- - Curl
+--- - dir
+--- - Email
+--- - http
+--- - HttpClient
+--- - icmp
+--- - imap
+--- - lua_reflect
+--- - loop_player
+--- - Midi
+--- - Ping
+--- - Serial
+--- - socket
+--- - snmp
+--- - Ssh
+--- - TcpSocket
+--- - udp
+--- - usb
+--- - UdpSocket
+---@class UCI
+--- Gets visibility of a UCI layer, optionally with the status for a specific layer. Returns a table of UCI details, or an error if a specified UCI is not found.
+--- > Note: When using `Uci.GetUciPages` within a UCI script, do not use the `UCI_Name` argument.
+---
+--- Example of a possible return:
+---```lua
+--- {
+---   MyUCI: {
+---     ["Page 1"]: {
+---       ["Layer 1"]: true,
+---     }
+---   },
+---   MyOtherUCI: {
+---     ["Page 1"]: {
+---       ["Layer 1"]: true,
+---     },
+---     ["Page 2"]: {
+---       ["Layer 1"]: false,
+---       ["Layer 2"]: true,
+---     }
+---   }
+--- }
+---```
+---@field GetLayerVisibility fun(uci_name?: string, page_name?: string, layer_name?: string): UciGetLayerResponse | string
+--- Return all UCI names.
+---@field GetUcis fun(): { name: string }[]
+--- Returns the names of all pages in a specified UCI.
+--- > Note: When using `Uci.GetUciPages` within a UCI script, do not use the `UCI_Name` argument.
+---@field GetUciPages 
+---|fun(uci_name: string): { name: string }[]
+---|fun(): { name: string }[]
+--- Returns the names of all layers in a specified UCI page.
+--- > Note: When using `Uci.GetUciPages` within a UCI script, do not use the `UCI_Name` argument.
+---@field GetUciPageLayers 
+---| fun(uci_name: string, page_name: string): { name: string, visibility: boolean, isShared: boolean }[]
+---| fun(page_name: string): { name: string, visibility: boolean, isShared: boolean }[]
+--- Returns the value of a variable that has been set in the UCI.
+---@field GetVariable 
+---| fun(uci_name: string, variable_name: string): unknown
+---| fun(variable_name: string): unknown
+--- Enable the ability to log off from a specified TSC touchscreen controller or UCI Viewer.
+--- > Note: Uci.LogOff can log out only if PIN security is enabled in Q-SYS Core Manager.
+---@field LogOff fun(tsc_name: string)
+---Set a specified UCI page layer's visibility and transition type.
+---@field SetLayerVisibility 
+---| fun(page_name: string, layer_name: string, visibility: boolean, transition_type: 'none' | 'fade' | 'left' | 'right' | 'bottom' | 'top'): nil
+---| fun(uci_name: string, page_name: string, layer_name: string, visibility: boolean, transition_type: 'none' | 'fade' | 'left' | 'right' | 'bottom' | 'top' ): nil
+---Set which UCI page to display on a TSC touchscreen controller or UCI Viewer.
+---@field SetPage fun(tsc_name: string, page_in_uci: string)
+---Set the screen status of a TSC touchscreen controller or UCI Viewer.
+---@field SetScreen fun(tsc_name: string, state: 'on' | 'off' | 'dim')
+---Set a specified _shared_ UCI page layer's visibility and transition type.
+---@field SetSharedLayerVisibility
+---| fun(uci_name: string, layer_name: string, visibility: boolean, transition_type: 'none' | 'fade' | 'left' | 'right' | 'bottom' | 'top'): nil
+---| fun(layer_name: string, visibility: boolean, transition_type: 'none' | 'fade' | 'left' | 'right' | 'bottom' | 'top'): nil
+---Set which UCI to display on a TSC touchscreen controller or UCI Viewer.
+---@field SetUCI fun(tsc_name: string, uci_name: string)
+---Sets the Value of a Variable within a UCI.
+---@field SetVariable fun(uci_name: string, variable_name: string, value: any)
+---Display a dialog in a UCI that contains a title, message, and button selection list.
+---@field ShowDialog fun(uci_name: string, dialog_table: string)
+Uci = {}
+
+---@class UciShowDialogResponse 
+---@field title string
+---@field message string
+---The button list is a table consisting of strings – one string per desired response button.
+---@field buttons string[]
+---The EventHandler Function receives an integer index of which button was pressed. **Thr index is zero-based**, so add 1 to the integer to match a Lua table entry.
+---@field handler fun(index: integer)
+
+---@alias UciGetLayerResponse { [string]: { [string]: { [string]: boolean } } }
